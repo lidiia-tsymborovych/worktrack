@@ -90,7 +90,11 @@ commands CI calls.
 
 **Dependency updates.** Dependabot (`.github/dependabot.yml`) opens a weekly
 pull request with every minor and patch npm update grouped together, one pull
-request per major update, and a monthly one for the GitHub Actions. It waits
+request per major update, and a monthly one for the GitHub Actions. The
+`@nestjs/*` and the Tiptap packages each come in a pull request of their own,
+majors included, since each family only works at one shared version.
+`@tiptap/core` is a direct frontend dependency for the same reason: it keeps
+`tiptap-markdown` on the version the other Tiptap packages use. It waits
 seven days after a release before proposing it. They go through the same checks
 as any other pull request; a major one needs its changelog read before merge.
 

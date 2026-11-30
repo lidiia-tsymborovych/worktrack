@@ -10,7 +10,14 @@ updates:
     open-pull-requests-limit: 5
     commit-message:
       prefix: chore
+    # A dependency joins the first group it matches. NestJS and Tiptap packages
+    # only work at one shared version, so each family moves in one pull request,
+    # majors included.
     groups:
+      nestjs:
+        patterns: ["@nestjs/*"]
+      tiptap:
+        patterns: ["@tiptap/*", "tiptap-markdown"]
       npm-minor-and-patch:
         update-types: [minor, patch]
     ignore:
