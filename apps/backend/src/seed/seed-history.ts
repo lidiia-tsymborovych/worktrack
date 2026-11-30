@@ -1,4 +1,4 @@
-import { DataSource } from 'typeorm';
+import { EntityManager } from 'typeorm';
 import { Absence } from 'src/absences/entities/absence.entity';
 import { AbsenceType } from 'src/absences/enums/absence-type.enum';
 import { Activity } from 'src/activities/entities/activity.entity';
@@ -9,16 +9,11 @@ import { eachDate, isWorkingDay } from 'src/capacity/working-days.util';
 
 import {
   HISTORY_START,
-  OWNER_EMAIL,
-  PLANS_UNTIL,
-  PROJECTS,
   PUBLIC_HOLIDAYS,
-  REPORT_HISTORY,
+  SeedData,
   SeedHistory,
   SeedPlan,
   SeedWork,
-  USERS,
-  YESTERDAY,
 } from './seed-config';
 import { buildLookups } from './seed-lookups';
 
@@ -48,34 +43,35 @@ const logsOn = (person: SeedHistory, date: string) =>
     isFriday(date)
   );
 
-function assertMember(email: string, project: string) {
-  const members = PROJECTS.find((p) => p.name === project)?.members ?? [];
+function assertMember(seed: SeedData, email: string, project: string) {
+  const members = seed.projects.find((p) => p.name === project)?.members ?? [];
   if (!members.includes(email)) {
     throw new Error(`"${email}" is not a member of "${project}"`);
   }
 }
 
 async function insertInChunks<T extends object>(
-  dataSource: DataSource,
+  manager: EntityManager,
   entity: new () => T,
   rows: Partial<T>[],
 ) {
-  const repo = dataSource.getRepository(entity);
+  const repo = manager.getRepository(entity);
   for (let i = 0; i < rows.length; i += INSERT_CHUNK) {
     await repo.insert(rows.slice(i, i + INSERT_CHUNK) as never);
   }
 }
 
 /**
- * Time up to yesterday, plans up to PLANS_UNTIL and absences since
- * HISTORY_START, from REPORT_HISTORY. Runs once: a company that already holds
+ * Time up to yesterday, plans up to `plansUntil` and absences since
+ * HISTORY_START, from `reportHistory`. Runs once: a company that already holds
  * time is left as it is.
  */
 export async function seedReportHistory(
-  dataSource: DataSource,
+  manager: EntityManager,
   companyId: string,
+  seed: SeedData,
 ) {
-  const hasHistory = await dataSource
+  const hasHistory = await manager
     .getRepository(TimeLog)
     .existsBy({ companyId });
 
@@ -84,14 +80,12 @@ export async function seedReportHistory(
     return;
   }
 
-  const lookup = await buildLookups(dataSource, companyId);
-  const projects = await dataSource
-    .getRepository(Project)
-    .findBy({ companyId });
-  const activities = await dataSource
+  const lookup = await buildLookups(manager, companyId);
+  const projects = await manager.getRepository(Project).findBy({ companyId });
+  const activities = await manager
     .getRepository(Activity)
     .findBy({ companyId });
-  const createdById = lookup.userId(OWNER_EMAIL);
+  const createdById = lookup.userId(seed.ownerEmail);
 
   const isBillable = (project: string, activity: string) =>
     Boolean(projects.find((p) => p.name === project)?.clientName) &&
@@ -102,7 +96,7 @@ export async function seedReportHistory(
   const absences: Partial<Absence>[] = [];
 
   const logTime = (email: string, date: string, item: SeedWork) => {
-    assertMember(email, item.project);
+    assertMember(seed, email, item.project);
     timeLogs.push({
       companyId,
       userId: lookup.userId(email),
@@ -114,13 +108,13 @@ export async function seedReportHistory(
     });
   };
 
-  for (const person of REPORT_HISTORY) {
-    const user = USERS.find((u) => u.email === person.email)!;
+  for (const person of seed.reportHistory) {
+    const user = seed.users.find((u) => u.email === person.email)!;
     const userId = lookup.userId(person.email);
 
     const start = latest(HISTORY_START, user.joinedOn);
-    const lastLogged = earliest(YESTERDAY, user.lastWorkingDay);
-    const lastPlanned = earliest(PLANS_UNTIL, user.lastWorkingDay);
+    const lastLogged = earliest(seed.yesterday, user.lastWorkingDay);
+    const lastPlanned = earliest(seed.plansUntil, user.lastWorkingDay);
 
     const personAbsences = [
       ...(person.absences ?? []),
@@ -154,7 +148,7 @@ export async function seedReportHistory(
       if (!isWorkingDay(date) || daysOff.has(date)) continue;
 
       for (const item of person.plan.filter((p) => isOn(p, date))) {
-        assertMember(person.email, item.project);
+        assertMember(seed, person.email, item.project);
         plans.push({
           companyId,
           userId,
@@ -180,9 +174,9 @@ export async function seedReportHistory(
     }
   }
 
-  await insertInChunks(dataSource, TimeLog, timeLogs);
-  await insertInChunks(dataSource, PlanningEntry, plans);
-  await insertInChunks(dataSource, Absence, absences);
+  await insertInChunks(manager, TimeLog, timeLogs);
+  await insertInChunks(manager, PlanningEntry, plans);
+  await insertInChunks(manager, Absence, absences);
 
   console.log(
     `✅ Report history seeded (${timeLogs.length} time logs, ${plans.length} plans, ${absences.length} absences)`,

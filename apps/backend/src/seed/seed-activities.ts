@@ -1,20 +1,21 @@
-import { DataSource } from 'typeorm';
+import { EntityManager } from 'typeorm';
 import { Activity } from 'src/activities/entities/activity.entity';
 import { ActCategory } from 'src/activity-categories/entities/activities-category.entity';
 import { ActivityStatus } from 'src/activities/enums/activity-status.enum';
 
-import { ACTIVITIES } from './seed-config';
+import { SeedData } from './seed-config';
 
 export async function seedActivities(
-  dataSource: DataSource,
+  manager: EntityManager,
   companyId: string,
+  seed: SeedData,
 ) {
-  const activityRepo = dataSource.getRepository(Activity);
-  const categories = await dataSource
+  const activityRepo = manager.getRepository(Activity);
+  const categories = await manager
     .getRepository(ActCategory)
     .findBy({ companyId });
 
-  for (const item of ACTIVITIES) {
+  for (const item of seed.activities) {
     const category = categories.find((c) => c.name === item.category);
 
     if (!category) {
@@ -40,5 +41,5 @@ export async function seedActivities(
     }
   }
 
-  console.log(`✅ Activities seeded (${ACTIVITIES.length})`);
+  console.log(`✅ Activities seeded (${seed.activities.length})`);
 }

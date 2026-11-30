@@ -1,21 +1,24 @@
-import { DataSource } from 'typeorm';
+import { EntityManager } from 'typeorm';
 import { Company } from 'src/companies/entities/company.entity';
 import { CompanyStatus } from 'src/companies/enums/company-status.enum';
 
-import { COMPANY } from './seed-config';
+import { SeedData } from './seed-config';
 
-export async function seedCompanies(dataSource: DataSource): Promise<string> {
-  const companyRepo = dataSource.getRepository(Company);
+export async function seedCompanies(
+  manager: EntityManager,
+  seed: SeedData,
+): Promise<string> {
+  const companyRepo = manager.getRepository(Company);
 
-  let company = await companyRepo.findOneBy({ slug: COMPANY.slug });
+  let company = await companyRepo.findOneBy({ slug: seed.company.slug });
 
   if (!company) {
     company = await companyRepo.save(
-      companyRepo.create({ ...COMPANY, status: CompanyStatus.ACTIVE }),
+      companyRepo.create({ ...seed.company, status: CompanyStatus.ACTIVE }),
     );
-    console.log(`✅ Company "${COMPANY.companyName}" created`);
+    console.log(`✅ Company "${seed.company.companyName}" created`);
   } else {
-    console.log(`✅ Company "${COMPANY.companyName}" already exists`);
+    console.log(`✅ Company "${seed.company.companyName}" already exists`);
   }
 
   return company.id;

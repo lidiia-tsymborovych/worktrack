@@ -1,19 +1,17 @@
-import { DataSource } from 'typeorm';
+import { EntityManager } from 'typeorm';
 import { User } from 'src/users/entities/user.entity';
 import { Project } from 'src/projects/entities/project.entity';
 import { Activity } from 'src/activities/entities/activity.entity';
 import { ProjectActivity } from 'src/projects/entities/project-activity.entity';
 
 /** Turns the emails and names used in `seed-config` into ids. */
-export async function buildLookups(dataSource: DataSource, companyId: string) {
-  const users = await dataSource.getRepository(User).findBy({ companyId });
-  const projects = await dataSource
-    .getRepository(Project)
-    .findBy({ companyId });
-  const activities = await dataSource
+export async function buildLookups(manager: EntityManager, companyId: string) {
+  const users = await manager.getRepository(User).findBy({ companyId });
+  const projects = await manager.getRepository(Project).findBy({ companyId });
+  const activities = await manager
     .getRepository(Activity)
     .findBy({ companyId });
-  const projectActivities = await dataSource
+  const projectActivities = await manager
     .getRepository(ProjectActivity)
     .findBy({ companyId });
 
