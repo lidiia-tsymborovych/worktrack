@@ -31,6 +31,7 @@ import { AuthCard, AuthLink } from "./components/AuthCard";
 import { FormAlert } from "../shared/FormAlert";
 import { GoogleButton } from "../shared/buttons/GoogleButton";
 import { PasswordInput } from "../shared/inputs";
+import { SlowStartNotice } from "../shared/SlowStartNotice";
 import { useAuthActions } from "@/hooks/auth/useAuthActions";
 import { useCompleteInvitation } from "@/hooks/auth/useInvitation";
 import { useIsTakingLong } from "@/hooks/useIsTakingLong";
@@ -414,13 +415,13 @@ export const AuthForm = ({
       )}
 
       {isSlow && (
-        <p
-          role="status"
-          className="mt-4 text-center text-sm text-muted-foreground"
+        <SlowStartNotice
+          surface="light"
+          title="Waking up the server…"
+          className="mt-4"
         >
-          Waking up the server — the first sign-in after a quiet spell can take
-          up to a minute.
-        </p>
+          The first sign-in after a quiet spell can take up to a minute.
+        </SlowStartNotice>
       )}
 
       <div className="my-4 flex items-center gap-3">

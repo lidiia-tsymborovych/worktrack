@@ -11,6 +11,8 @@ import { getErrorMessage, isApiMessageError } from "@/lib/api/errors";
 import { DemoClient } from "@/lib/api/resources";
 import { cn } from "@/lib/utils/cn";
 
+import { SlowStartNotice } from "../shared/SlowStartNotice";
+
 // Longer than a backend that is awake ever takes to build a demo.
 const SLOW_DEMO_MS = 5_000;
 const TOO_MANY_REQUESTS = 429;
@@ -85,10 +87,13 @@ export const HeroActions = () => {
       </div>
 
       {isSlow && (
-        <p role="status" className="mt-4 text-sm text-brand-mist">
-          Building your demo company — after a quiet spell the server needs up
-          to a minute to wake.
-        </p>
+        <SlowStartNotice
+          surface="dark"
+          title="Building your demo company…"
+          className="mt-4 max-w-md"
+        >
+          After a quiet spell the server needs up to a minute to wake.
+        </SlowStartNotice>
       )}
 
       {demo.isError && (
