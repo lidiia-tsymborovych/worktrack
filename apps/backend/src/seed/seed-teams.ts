@@ -1,17 +1,21 @@
-import { DataSource, IsNull, Not } from 'typeorm';
+import { EntityManager, IsNull, Not } from 'typeorm';
 import { Team } from 'src/teams/entities/team.entity';
 import { TeamMembership } from 'src/teams/entities/team-membership.entity';
 import { User } from 'src/users/entities/user.entity';
 import { TeamStatus } from 'src/teams/enums/team-status.enum';
 
-import { TEAMS } from './seed-config';
+import { SeedData } from './seed-config';
 
-export async function seedTeams(dataSource: DataSource, companyId: string) {
-  const teamRepo = dataSource.getRepository(Team);
-  const membershipRepo = dataSource.getRepository(TeamMembership);
-  const userRepo = dataSource.getRepository(User);
+export async function seedTeams(
+  manager: EntityManager,
+  companyId: string,
+  seed: SeedData,
+) {
+  const teamRepo = manager.getRepository(Team);
+  const membershipRepo = manager.getRepository(TeamMembership);
+  const userRepo = manager.getRepository(User);
 
-  for (const data of TEAMS) {
+  for (const data of seed.teams) {
     const status = data.status ?? TeamStatus.ACTIVE;
 
     let team = await teamRepo.findOneBy({ companyId, name: data.name });
@@ -54,5 +58,5 @@ export async function seedTeams(dataSource: DataSource, companyId: string) {
     }
   }
 
-  console.log(`✅ Teams seeded (${TEAMS.length})`);
+  console.log(`✅ Teams seeded (${seed.teams.length})`);
 }

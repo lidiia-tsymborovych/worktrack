@@ -1,25 +1,24 @@
-import { DataSource } from 'typeorm';
+import { EntityManager } from 'typeorm';
 import { ProjectActivity } from 'src/projects/entities/project-activity.entity';
 import { Project } from 'src/projects/entities/project.entity';
 import { Activity } from 'src/activities/entities/activity.entity';
 
-import { PROJECTS } from './seed-config';
+import { SeedData } from './seed-config';
 
 export async function seedProjectActivities(
-  dataSource: DataSource,
+  manager: EntityManager,
   companyId: string,
+  seed: SeedData,
 ) {
-  const repo = dataSource.getRepository(ProjectActivity);
-  const projects = await dataSource
-    .getRepository(Project)
-    .findBy({ companyId });
-  const activities = await dataSource
+  const repo = manager.getRepository(ProjectActivity);
+  const projects = await manager.getRepository(Project).findBy({ companyId });
+  const activities = await manager
     .getRepository(Activity)
     .findBy({ companyId });
 
   let created = 0;
 
-  for (const data of PROJECTS) {
+  for (const data of seed.projects) {
     const project = projects.find((p) => p.name === data.name);
 
     if (!project) throw new Error(`Project "${data.name}" not found`);

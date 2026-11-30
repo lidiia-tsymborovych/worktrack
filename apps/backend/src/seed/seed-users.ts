@@ -1,26 +1,26 @@
-import { DataSource } from 'typeorm';
+import { EntityManager } from 'typeorm';
 import { User } from 'src/users/entities/user.entity';
 import { UserStatus } from 'src/users/enums/user-role.enum';
 import { UserCapacity } from 'src/capacity/entities/user-capacity.entity';
-import { hashPassword } from 'src/lib/utils/hash-password.util';
 import { addDays } from 'src/capacity/working-days.util';
 
 import {
   ACCOUNTS_CREATED_AT,
   CAPACITY_VALID_FROM,
-  COMPANY,
-  SEED_PASSWORD,
-  USERS,
+  SeedData,
 } from './seed-config';
 
-const DEFAULT_MINUTES_PER_WEEK = COMPANY.standardWorkHoursPerDay * 60 * 5;
+export async function seedUsers(
+  manager: EntityManager,
+  companyId: string,
+  seed: SeedData,
+  passwordHash: string | null,
+) {
+  const userRepo = manager.getRepository(User);
+  const capacityRepo = manager.getRepository(UserCapacity);
+  const defaultMinutesPerWeek = seed.company.standardWorkHoursPerDay * 60 * 5;
 
-export async function seedUsers(dataSource: DataSource, companyId: string) {
-  const userRepo = dataSource.getRepository(User);
-  const capacityRepo = dataSource.getRepository(UserCapacity);
-  const passwordHash = await hashPassword(SEED_PASSWORD);
-
-  for (const data of USERS) {
+  for (const data of seed.users) {
     const existing = await userRepo.findOneBy({ companyId, email: data.email });
 
     if (existing) continue;
@@ -47,7 +47,7 @@ export async function seedUsers(dataSource: DataSource, companyId: string) {
 
     // Only people who differ from the company default need a row.
     const minutesPerWeek = data.capacityHoursPerWeek * 60;
-    if (minutesPerWeek !== DEFAULT_MINUTES_PER_WEEK) {
+    if (minutesPerWeek !== defaultMinutesPerWeek) {
       await capacityRepo.save(
         capacityRepo.create({
           companyId,
@@ -70,5 +70,5 @@ export async function seedUsers(dataSource: DataSource, companyId: string) {
     }
   }
 
-  console.log(`✅ Users seeded (${USERS.length})`);
+  console.log(`✅ Users seeded (${seed.users.length})`);
 }
