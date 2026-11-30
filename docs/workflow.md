@@ -88,6 +88,24 @@ unset, and CI provides only the database.
 To reproduce a CI failure locally, run the same root scripts; they are the same
 commands CI calls.
 
+**Dependency updates.** Dependabot (`.github/dependabot.yml`) opens a weekly
+pull request with every minor and patch npm update grouped together, one pull
+request per major update, and a monthly one for the GitHub Actions. It waits
+seven days after a release before proposing it. They go through the same checks
+as any other pull request; a major one needs its changelog read before merge.
+
+`npm audit` still reports moderate advisories whose only fix is a major upgrade
+(jest, `@nestjs/cli`, typeorm, exceljs, `@tailwindcss/typography`). Never run
+`npm audit fix --force`: it installs those majors, and for jest and exceljs it
+downgrades them. The deprecation warnings on `npm ci` come mostly from exceljs,
+already at its latest version.
+
+`allowScripts` in the root `package.json` records the dependencies whose install
+scripts npm may run. The four listed are denied: each ships a prebuilt binary or
+only reports telemetry, so nothing needs them. A new dependency with an install
+script shows up in `npm install-scripts ls`; approve it only when it is broken
+without one.
+
 Worth knowing when changing CI or the `main` ruleset ("Protect main"):
 
 - The required checks match the job names exactly: `Frontend`, `Backend` and

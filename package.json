@@ -23,5 +23,11 @@
   },
   "overrides": {
     "multer": "2.5.0"
+  },
+  "allowScripts": {
+    "@parcel/watcher": false,
+    "@scarf/scarf": false,
+    "fsevents": false,
+    "unrs-resolver": false
   }
 }
