@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Logger, Module, OnApplicationShutdown } from '@nestjs/common';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { UsersModule } from './users/users.module';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -92,4 +92,14 @@ import { AccessGuard, RolesGuard } from './auth/guards';
     },
   ],
 })
-export class AppModule {}
+export class AppModule implements OnApplicationShutdown {
+  // By now the requests in flight have finished; the database pool closes
+  // next. A plain `close()` (the tests) passes no signal and logs nothing.
+  onApplicationShutdown(signal?: string) {
+    if (!signal) return;
+
+    new Logger(AppModule.name).log(
+      `${signal}: requests finished, closing the database`,
+    );
+  }
+}
