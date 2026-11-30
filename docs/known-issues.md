@@ -366,9 +366,6 @@ before WorkTrack holds real people's data.
 
 From `npm audit`. Each waits until its package is updated for another reason.
 
-- **`uuid` and the `archiver` chain inside `exceljs`** — `exceljs` calls only
-  `uuid.v4`, and the export uses `writeBuffer()`, which never reaches
-  `archiver`.
 - **`postcss-selector-parser` inside `@tailwindcss/typography`** — runs at
   build time, on our own CSS.
 - **`glob` inside Jest's coverage tooling** (`test-exclude`) — runs on a

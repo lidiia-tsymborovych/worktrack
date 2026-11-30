@@ -1,6 +1,13 @@
-import { Column, Workbook } from 'exceljs';
+import writeXlsxFile, {
+  getSheetData,
+  type Cell,
+  type Column,
+} from 'write-excel-file/node';
 
-import type { PeopleReport } from './people/people-report.service';
+import type {
+  PeopleReport,
+  PeopleReportRow,
+} from './people/people-report.service';
 import type { HoursExportRow } from './reporting.service';
 
 export const XLSX_CONTENT_TYPE =
@@ -10,124 +17,110 @@ const MINUTES_PER_HOUR = 60;
 const ENTRIES_SHEET = 'Time Entries';
 const SUMMARY_SHEET = 'Employee Summary';
 
-const HOURS_FORMAT = { numFmt: '0.00' };
-
-type SheetColumn = Partial<Column>;
-
-const ENTRY_COLUMNS: SheetColumn[] = [
-  { header: 'Date', key: 'date', width: 12, style: { numFmt: 'yyyy-mm-dd' } },
-  { header: 'Person', key: 'person', width: 24 },
-  { header: 'Email', key: 'email', width: 28 },
-  { header: 'Client', key: 'client', width: 24 },
-  { header: 'Project', key: 'project', width: 24 },
-  { header: 'Activity', key: 'activity', width: 20 },
-  { header: 'Category', key: 'category', width: 16 },
-  { header: 'Billing', key: 'billing', width: 14 },
-  { header: 'Hours', key: 'hours', width: 8, style: HOURS_FORMAT },
-  { header: 'Period', key: 'period', width: 9 },
-];
-
-const SUMMARY_COLUMNS: SheetColumn[] = [
-  { header: 'Person', key: 'person', width: 24 },
-  { header: 'Email', key: 'email', width: 28 },
-  { header: 'Team', key: 'team', width: 24 },
-  { header: 'Expected', key: 'expected', width: 10, style: HOURS_FORMAT },
-  { header: 'Logged', key: 'logged', width: 10, style: HOURS_FORMAT },
-  { header: 'Difference', key: 'difference', width: 11, style: HOURS_FORMAT },
-  { header: 'Billable', key: 'billable', width: 10, style: HOURS_FORMAT },
-  { header: 'Vacation', key: 'vacation', width: 10 },
-  { header: 'Sick leave', key: 'sickLeave', width: 10 },
-  { header: 'Public holiday', key: 'publicHoliday', width: 14 },
-  {
-    header: 'Part-day absences',
-    key: 'partDayAbsences',
-    width: 17,
-    style: HOURS_FORMAT,
-  },
-  { header: 'Period', key: 'period', width: 9 },
-];
+const HOURS_FORMAT = '0.00';
+const DATE_FORMAT = 'yyyy-mm-dd';
 
 const toHours = (minutes: number) => minutes / MINUTES_PER_HOUR;
 
 const periodLabel = (isClosed: boolean) => (isClosed ? 'Closed' : 'Open');
 
-/** An Excel date is a day, not a moment, so it is built at UTC midnight. */
-const toExcelDate = (date: string): Date => new Date(`${date}T00:00:00Z`);
+const header = (title: string): Cell => ({
+  value: title,
+  type: String,
+  fontWeight: 'bold',
+});
 
-/** A sheet with a bold, frozen header row that filters. */
-const addSheet = (
-  workbook: Workbook,
-  name: string,
-  columns: SheetColumn[],
-  rows: Record<string, unknown>[],
-) => {
-  const sheet = workbook.addWorksheet(name, {
-    views: [{ state: 'frozen', ySplit: 1 }],
-  });
-  sheet.columns = columns;
-  sheet.getRow(1).font = { bold: true };
-  sheet.autoFilter = { from: 'A1', to: { row: 1, column: columns.length } };
-  sheet.addRows(rows);
-};
+/** Always a text cell, so a name starting with "=" is never run as a formula. */
+const text = (value: string | null): Cell =>
+  value === null ? null : { value, type: String };
+
+const number = (value: number | null, format?: string): Cell =>
+  value === null ? null : { value, type: Number, format };
+
+/** An Excel date is a day, not a moment, so it is built at UTC midnight. */
+const day = (date: string): Cell => ({
+  value: new Date(`${date}T00:00:00Z`),
+  type: Date,
+  format: DATE_FORMAT,
+});
+
+const column = <T>(
+  title: string,
+  width: number,
+  cell: (row: T) => Cell,
+): Column<T> => ({ header: header(title), width, cell });
+
+const ENTRY_COLUMNS: Column<HoursExportRow>[] = [
+  column('Date', 12, (row) => day(row.date)),
+  column('Person', 24, (row) => text(row.person)),
+  column('Email', 28, (row) => text(row.email)),
+  column('Client', 24, (row) => text(row.client)),
+  column('Project', 24, (row) => text(row.project)),
+  column('Activity', 20, (row) => text(row.activity)),
+  column('Category', 16, (row) => text(row.category)),
+  column('Billing', 14, (row) => text(row.billing)),
+  column('Hours', 8, (row) => number(toHours(row.minutes), HOURS_FORMAT)),
+  column('Period', 9, (row) => text(periodLabel(row.isPeriodClosed))),
+];
+
+const summaryColumns = (period: string): Column<PeopleReportRow>[] => [
+  column('Person', 24, (person) => text(person.name)),
+  column('Email', 28, (person) => text(person.email)),
+  column('Team', 24, (person) =>
+    text(person.teams.map((team) => team.name).join(', ') || null),
+  ),
+  column('Expected', 10, (person) =>
+    number(toHours(person.expectedMinutes), HOURS_FORMAT),
+  ),
+  column('Logged', 10, (person) =>
+    number(toHours(person.loggedMinutes), HOURS_FORMAT),
+  ),
+  // Nothing expected leaves nothing to measure against, as in Reports.
+  column('Difference', 11, (person) =>
+    number(
+      person.expectedMinutes > 0
+        ? toHours(person.loggedMinutes - person.expectedMinutes)
+        : null,
+      HOURS_FORMAT,
+    ),
+  ),
+  column('Billable', 10, (person) =>
+    number(toHours(person.billableMinutes), HOURS_FORMAT),
+  ),
+  column('Vacation', 10, (person) => number(person.vacationDays)),
+  column('Sick leave', 10, (person) => number(person.sickLeaveDays)),
+  column('Public holiday', 14, (person) => number(person.publicHolidayDays)),
+  column('Part-day absences', 17, (person) =>
+    number(toHours(person.partDayAbsenceMinutes), HOURS_FORMAT),
+  ),
+  column('Period', 9, () => text(period)),
+];
+
+/** A sheet whose bold header row stays in view while scrolling. */
+const sheet = <T>(name: string, columns: Column<T>[], rows: T[]) => ({
+  sheet: name,
+  data: getSheetData(rows, columns),
+  columns: columns.map(({ width }) => ({ width })),
+  stickyRowsCount: 1,
+});
 
 /**
  * The hours export: each person's time entries, and a summary of each
  * person's hours and absences over the same finished days, as Reports' People
- * table shows them. Names are typed by users, but every one is written as a
- * text cell, so a name starting with "=" is shown as it is and never run as a
- * formula.
+ * table shows them.
  */
-export const buildHoursExportWorkbook = async (
+export const buildHoursExportWorkbook = (
   rows: HoursExportRow[],
   summary: PeopleReport,
-): Promise<Buffer> => {
-  const workbook = new Workbook();
-
-  addSheet(
-    workbook,
-    ENTRIES_SHEET,
-    ENTRY_COLUMNS,
-    rows.map((row) => ({
-      date: toExcelDate(row.date),
-      person: row.person,
-      email: row.email,
-      client: row.client,
-      project: row.project,
-      activity: row.activity,
-      category: row.category,
-      billing: row.billing,
-      hours: toHours(row.minutes),
-      period: periodLabel(row.isPeriodClosed),
-    })),
-  );
-
-  const summaryPeriod = periodLabel(!summary.isProvisional);
-  addSheet(
-    workbook,
-    SUMMARY_SHEET,
-    SUMMARY_COLUMNS,
-    summary.rows.map((person) => ({
-      person: person.name,
-      email: person.email,
-      team: person.teams.map((team) => team.name).join(', ') || null,
-      expected: toHours(person.expectedMinutes),
-      logged: toHours(person.loggedMinutes),
-      // Nothing expected leaves nothing to measure against, as in Reports.
-      difference:
-        person.expectedMinutes > 0
-          ? toHours(person.loggedMinutes - person.expectedMinutes)
-          : null,
-      billable: toHours(person.billableMinutes),
-      vacation: person.vacationDays,
-      sickLeave: person.sickLeaveDays,
-      publicHoliday: person.publicHolidayDays,
-      partDayAbsences: toHours(person.partDayAbsenceMinutes),
-      period: summaryPeriod,
-    })),
-  );
-
-  return Buffer.from(await workbook.xlsx.writeBuffer());
-};
+): Promise<Buffer> =>
+  writeXlsxFile([
+    sheet(ENTRIES_SHEET, ENTRY_COLUMNS, rows),
+    sheet(
+      SUMMARY_SHEET,
+      summaryColumns(periodLabel(!summary.isProvisional)),
+      summary.rows,
+    ),
+  ]).toBuffer();
 
 /** "Mobile Squad" as "mobile-squad"; a name with no Latin letters or digits gives none. */
 const fileNamePart = (name: string) =>

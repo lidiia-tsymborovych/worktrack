@@ -111,10 +111,9 @@ major from `engines.node` (`^24.15.0`, the Nest schematics' minimum) and picks
 the patch itself.
 
 `npm audit` still reports moderate advisories whose only fix is a major upgrade
-(jest, exceljs, `@tailwindcss/typography`). Never run
-`npm audit fix --force`: it installs those majors, and for jest and exceljs it
-downgrades them. The deprecation warnings on `npm ci` come mostly from exceljs,
-already at its latest version.
+(jest, `@tailwindcss/typography`). Never run `npm audit fix --force`: it
+installs those majors, and for jest it downgrades it. The one deprecation
+warning on `npm ci`, an old `glob`, comes from Jest's coverage tooling.
 
 `allowScripts` in the root `package.json` records the dependencies whose install
 scripts npm may run. The four listed are denied: each ships a prebuilt binary or
