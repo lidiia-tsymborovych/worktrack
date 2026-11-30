@@ -313,9 +313,6 @@ rows in batches to shorten the wait.
 guided dry run and a typed confirmation, run from a laptop; it has to become a
 release step.
 
-**No clean shutdown** — _reliability._ `main.ts` doesn't call
-`enableShutdownHooks()`, so a deploy can cut requests in flight.
-
 **No error tracking, and logs without context** — _reliability._ No request
 id, no user or company on a log line, no error tracker, no uptime alert.
 

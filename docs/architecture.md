@@ -53,6 +53,13 @@ Browser
 `AccessGuard` and `RolesGuard` run for every route, after the rate limit, so a
 route needs a session unless it is marked `@Public()`.
 
+On SIGTERM (a deploy or a restart) or SIGINT, `main.ts` shuts the backend down
+cleanly: the cron jobs stop, the server takes no new connections and finishes
+the requests in flight, the database pool closes, and the process exits with 0.
+It exits on its own because Node, as PID 1 in the container, would ignore the
+signal raised again. A request in flight has no time limit here; the host ends
+the process after its own shutdown delay.
+
 ## Writes and transactions
 
 A write whose rules depend on other rows (a person's working hours, a locked

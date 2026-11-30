@@ -27,6 +27,12 @@ async function bootstrap() {
     );
   }
 
+  // A deploy stops the old instance with SIGTERM: finish the requests in
+  // flight, stop the cron jobs and close the database pool, then exit. Exit
+  // rather than re-raise the signal, which Node as the container's PID 1 would
+  // ignore.
+  app.enableShutdownHooks(['SIGTERM', 'SIGINT'], { useProcessExit: true });
+
   const port = process.env.PORT ? parseInt(process.env.PORT, 10) : 3001;
   await app.listen(port);
 }
