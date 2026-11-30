@@ -922,6 +922,12 @@ largest screens, have sections of their own after the list.
   invitation-based signup by password or Google. Rate limits count signed-in
   traffic per session and sign-in attempts per account. Sign-in takes only
   JSON bodies, so another site can't sign a browser in to its own account.
+- **Demo** — with `DEMO_ENABLED`, "Try the demo" on the landing page builds a
+  company of the visitor's own from the seed's story, with this month and the
+  three before it, and signs them in as its owner with no account or password.
+  A bar at the top switches them to a manager or an employee of it. Inviting,
+  passwords and Google are off in a demo company, and it is deleted after a
+  day; at most 30 are live at once.
 - **Log my time** (`/timesheet`, the employee's timesheet) — the most complete feature and the best reference for
   frontend conventions. Log, edit and delete time against assigned projects,
   driven by company work settings, with loading, error, empty and over-target

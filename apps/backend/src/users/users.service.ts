@@ -40,6 +40,7 @@ import { PlanningEntry } from 'src/planning/entities/planning-entry.entity';
 import { formatDay } from 'src/lib/utils/format-day.util';
 import { lockUser } from './lock-user.util';
 import { PeriodLocksService } from 'src/reporting/period-locks.service';
+import { Company } from 'src/companies/entities/company.entity';
 import {
   addDays,
   isoDateIn,
@@ -391,7 +392,7 @@ export class UsersService {
    * active project. "No fixed hours" is hours set to 0.
    */
   async getCurrentUser(id: string, companyId: string) {
-    const [user, capacity, isOnActiveProject] = await Promise.all([
+    const [user, capacity, isOnActiveProject, company] = await Promise.all([
       this.getUserById(id, companyId),
       this.capacity.currentFor(companyId, id),
       this.repo
@@ -401,13 +402,21 @@ export class UsersService {
         })
         .where('u.id = :id AND u.company_id = :companyId', { id, companyId })
         .getExists(),
+      this.repo.manager.getRepository(Company).findOne({
+        where: { id: companyId },
+        select: { id: true, demoExpiresAt: true },
+      }),
     ]);
 
     const hasHours =
       capacity.minutesPerWeek > 0 ||
       (capacity.upcoming?.minutesPerWeek ?? 0) > 0;
 
-    return { ...user, tracksOwnTime: hasHours || isOnActiveProject };
+    return {
+      ...user,
+      tracksOwnTime: hasHours || isOnActiveProject,
+      demoExpiresAt: company?.demoExpiresAt ?? null,
+    };
   }
 
   async getUserDetailsById(

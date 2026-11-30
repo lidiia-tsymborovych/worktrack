@@ -76,6 +76,10 @@ const ROUTE_ROLES: Record<string, Record<string, UserRole[]>> = {
     setStandardDay: OWNER,
     cancelStandardDayChange: OWNER,
   },
+  DemoController: {
+    create: EVERY_ROLE,
+    viewAs: EVERY_ROLE,
+  },
   HealthController: {
     check: EVERY_ROLE,
   },

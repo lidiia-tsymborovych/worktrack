@@ -39,6 +39,10 @@ import { CompleteInvitationDto } from './dtos/complete-invitation.dto';
 import { InvitationTokenQuery } from './dtos/invitation-token-query.dto';
 import { PendingInvitationResponse } from './dtos/invitation-response.dto';
 import { InvitationsService } from './invitations.service';
+import { NotInDemo } from 'src/demo/not-in-demo.guard';
+
+const INVITATIONS_OFF_IN_DEMO =
+  'Invitations are off in the demo: it sends no email.';
 
 @Controller('invitations')
 export class InvitationsController {
@@ -57,6 +61,7 @@ export class InvitationsController {
   @LimitPerSession(INVITATION_EMAILS_PER_MINUTE)
   @Post()
   @Role(UserRole.OWNER, UserRole.MANAGER)
+  @NotInDemo(INVITATIONS_OFF_IN_DEMO)
   async create(
     @CurrentUser() user: AuthUser,
     @Body() payload: CreateInvitationPayload,
@@ -71,6 +76,7 @@ export class InvitationsController {
   @LimitPerSession(INVITATION_EMAILS_PER_MINUTE)
   @Post(':id/resend')
   @Role(UserRole.OWNER, UserRole.MANAGER)
+  @NotInDemo(INVITATIONS_OFF_IN_DEMO)
   async resend(
     @CurrentUser() user: AuthUser,
     @Param('id', ParseUUIDPipe) id: string,

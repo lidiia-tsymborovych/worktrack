@@ -28,3 +28,6 @@ const TEST_SETTINGS: Record<string, string> = {
 for (const [key, value] of Object.entries(TEST_SETTINGS)) {
   process.env[key] ??= value;
 }
+
+// A demo builds a whole company, so only the specs about it turn it on.
+process.env.DEMO_ENABLED = 'false';

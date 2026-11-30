@@ -231,6 +231,15 @@ Neither can quietly become the other.
 
 ---
 
+### 3.9 Demo companies
+
+A demo company follows every rule above, with its owner, managers and
+employees, plus three limits. Nobody in it invites anyone, since it sends no
+email. Nobody sets a password or links Google: its people are reached only
+through the demo, where the visitor switches between the owner, a manager and
+an employee of that company alone. And it is deleted, with all its data, a day
+after it was made.
+
 ## 4. Worked example
 
 **Cast.** Olivia (Owner). Mary and Mark (Managers). Team Alpha: Mary,

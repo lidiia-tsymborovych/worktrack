@@ -7,9 +7,12 @@ whole company, locks finished months and exports billable hours for invoicing.
 
 **[Live demo →](https://worktrack-sepia.vercel.app)**
 
+**Try the demo** on the landing page builds a company of your own with a few
+months of sample data and signs you in as its owner, with no account or
+password; a bar at the top switches you to a manager or an employee, and the
+company is deleted after a day. Signing up instead creates an empty company.
 The demo runs on free hosting: after a quiet spell the first request can take
-up to a minute while the server wakes up. Signing up creates a new, empty
-company of your own.
+up to a minute while the server wakes up.
 
 | Team time | Log my time |
 | :---: | :---: |
@@ -68,6 +71,10 @@ company of your own.
 - **CI on every pull request.** Formatting, lint with no warnings allowed,
   typecheck, build and tests for both apps, with migrations run on an empty
   database first. `main` accepts only squash-merged pull requests that pass.
+- **A demo for each visitor.** "Try the demo" builds a company of the
+  visitor's own from the same seed the local database uses, in one transaction
+  and with no passwords, and deletes it after a day; a cap on live demos keeps
+  the free database in bounds.
 - **Safe migrations for the hosted database.** `make migrate-neon` shows a dry
   run that classes each pending migration as additive, data-only or
   destructive, and applies them only after the database name is typed back.
@@ -216,6 +223,8 @@ Worth knowing:
 - Hosted databases hand out a single connection URL instead of separate values.
   Set `DATABASE_URL` (and `DATABASE_SSL=true`) and the discrete `DB_*` variables
   are ignored.
+- `DEMO_ENABLED=true` in the backend sample turns on "Try the demo" locally.
+  It is off unless set, so a deployment shows the demo only when asked to.
 - The Google and Resend values in the sample are placeholders. They let the
   backend start, and signing in with a password works, but signing in with
   Google and sending email (invitations, password reset) fail until you put in

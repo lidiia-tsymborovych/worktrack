@@ -108,9 +108,15 @@ export class PasswordResetService {
       throw new NotFoundException(NO_ACCOUNT_FOR_EMAIL);
     }
 
-    // A deactivated account or a suspended company gets the same answer as any
-    // other account, only without the email, so the answer says nothing of it.
-    if (!this.authPolicyService.hasAccess(user)) return;
+    // A deactivated account, a suspended company or a demo one gets the same
+    // answer as any other account, only without the email, so the answer says
+    // nothing of it. A demo account has no password to reset.
+    if (
+      !this.authPolicyService.hasAccess(user) ||
+      user.company?.demoExpiresAt
+    ) {
+      return;
+    }
 
     const token = await this.createToken(user.id);
 

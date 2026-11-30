@@ -100,4 +100,7 @@ export const envValidationSchema = Joi.object({
 
   // Unset means: on outside production, off in production.
   ENABLE_SWAGGER: Joi.boolean(),
+
+  // "Try the demo": anyone may create a demo company without signing up.
+  DEMO_ENABLED: Joi.boolean().default(false),
 });

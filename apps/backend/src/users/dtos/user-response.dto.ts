@@ -55,6 +55,10 @@ export class CurrentUserResponse extends UserResponse {
   /** Hours to log today or ahead, or an active project to log on. */
   @Expose()
   tracksOwnTime!: boolean;
+
+  /** In a demo company, when it is deleted; otherwise null. */
+  @Expose()
+  demoExpiresAt!: Date | null;
 }
 
 /** The person's one team now, among those the caller can see, and their role in it. */

@@ -52,6 +52,7 @@ import { Serialize } from 'src/lib/interceptors';
 import { ForgotPasswordDto, ResetPasswordDto } from './dtos/reset-password.dto';
 import { AuthErrorCode, authError } from './auth-error';
 import { missingGoogleNames } from './auth-strategies/google';
+import { NotInDemo } from 'src/demo/not-in-demo.guard';
 import {
   GoogleLinkCallbackFilter,
   GoogleLoginCallbackFilter,
@@ -185,6 +186,7 @@ export class AuthController {
 
   @Get('google/link')
   @UseGuards(GoogleLinkGuard)
+  @NotInDemo('Google sign-in is off in the demo.')
   googleLink() {}
 
   @Get('google/link/callback')
@@ -346,6 +348,7 @@ export class AuthController {
   @LimitPerAccount(ACCOUNT_AUTH_ATTEMPTS_PER_MINUTE)
   @Patch('password')
   @Serialize(SuccessResponse)
+  @NotInDemo('Passwords are off in the demo: its people sign in through it.')
   async changePassword(
     @CurrentUser() authUser: AuthUser,
     @SessionId() sessionId: string,

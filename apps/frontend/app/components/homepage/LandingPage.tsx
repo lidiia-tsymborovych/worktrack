@@ -5,17 +5,16 @@ import {
   BriefcaseBusiness,
   CalendarClock,
   CalendarDays,
-  Mail,
   Palmtree,
   Users,
 } from "lucide-react";
-import Link from "next/link";
 
 import { buttonVariants } from "@/components/ui/button";
 import { GlowBackground } from "@/components/ui/glow-background";
 import { cn } from "@/lib/utils/cn";
 
 import { Logo } from "../shared/Logo";
+import { HeroActions } from "./HeroActions";
 import { ProductIllustration } from "./ProductIllustration";
 
 const BENEFITS_SECTION_ID = "benefits";
@@ -83,12 +82,9 @@ const STEPS = [
   },
 ] as const;
 
-// The hero's controls on the dark ground: quiet text that lights up, and an
-// outline drawn in the background colour.
+// The header's links on the dark hero: quiet text that lights up.
 const ON_DARK_GHOST_CLASS =
   "text-brand-mist hover:bg-background/10 hover:text-background";
-const ON_DARK_OUTLINE_CLASS =
-  "border-background/30 text-background hover:bg-background/10 hover:text-background";
 
 const SECTION_TITLE_CLASS =
   "text-2xl font-semibold tracking-tight text-foreground sm:text-3xl";
@@ -150,26 +146,7 @@ export const LandingPage = () => (
               worked on what, what is planned next and how each month adds up.
             </p>
 
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link href="/register" className={buttonVariants({ size: "xl" })}>
-                Start a company
-              </Link>
-
-              <Link
-                href="/login"
-                className={cn(
-                  buttonVariants({ variant: "outline", size: "xl" }),
-                  ON_DARK_OUTLINE_CLASS,
-                )}
-              >
-                Sign in
-              </Link>
-            </div>
-
-            <p className="mt-5 flex items-center gap-2 text-sm text-brand-mist">
-              <Mail className="size-4 shrink-0" aria-hidden="true" />
-              Joining a company? Use the link in your invitation email.
-            </p>
+            <HeroActions />
           </div>
 
           <ProductIllustration />
