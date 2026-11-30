@@ -113,7 +113,8 @@ person in one to 10 a minute per session.
 
 **The demo.** With `DEMO_ENABLED=true`, the public `POST /demo` builds a demo
 company and signs the visitor in as its owner; without it the route answers
-404. The company is the seed's story without its test-only cases
+404. It takes only a JSON request, so a form on another site can't swap a
+visitor's session for a demo one. The company is the seed's story without its test-only cases
 (`buildSeedData`, `apps/backend/src/demo/demo.service.ts`), counted from today
 with this month and the three before it, and `companies.demo_expires_at` a day
 ahead. Its people have addresses on `<key>.demo.worktrack.test` and no

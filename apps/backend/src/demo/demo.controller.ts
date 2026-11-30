@@ -1,6 +1,14 @@
-import { Body, Controller, NotFoundException, Post, Res } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  NotFoundException,
+  Post,
+  Req,
+  Res,
+  UnsupportedMediaTypeException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import type { Response } from 'express';
+import type { Request, Response } from 'express';
 
 import type { AuthContext } from 'src/auth/auth-strategies/types';
 import { SuccessResponse } from 'src/auth/dtos/auth-responses.dto';
@@ -21,6 +29,10 @@ import type { SessionMetadata } from 'src/lib/types/session-metadata';
 import { DemoService } from './demo.service';
 import { ViewAsPayload } from './dtos/view-as.dto';
 
+const isJson = (req: Request) =>
+  req.headers['content-type']?.split(';')[0].trim().toLowerCase() ===
+  'application/json';
+
 @Controller('demo')
 export class DemoController {
   constructor(
@@ -35,9 +47,17 @@ export class DemoController {
   @Post()
   @Serialize(SuccessResponse)
   async create(
+    @Req() req: Request,
     @ReqMetadata() metadata: SessionMetadata,
     @Res({ passthrough: true }) res: Response,
   ): Promise<SuccessResponse> {
+    // A page on another site can post a form here but can't send JSON, so it
+    // can't swap a visitor's session for a demo one. The route reads no body,
+    // so the JSON-only parser alone doesn't refuse the form.
+    if (!isJson(req)) {
+      throw new UnsupportedMediaTypeException('Send the request as JSON.');
+    }
+
     this.assertEnabled();
 
     const tokens = await this.demoService.create(metadata);

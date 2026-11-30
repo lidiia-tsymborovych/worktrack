@@ -108,7 +108,7 @@ describe('the demo', () => {
   it(
     'builds a company of its own and signs the visitor in as its owner',
     async () => {
-      const response = await call('POST', '/demo');
+      const response = await call('POST', '/demo', { body: {} });
       expect(response.status).toBe(201);
       ownerCookie = sessionCookie(response);
 
@@ -160,6 +160,25 @@ describe('the demo', () => {
     },
     DEMO_BUILD_TIMEOUT_MS,
   );
+
+  it('refuses a form, which a page on another site could post', async () => {
+    // Other specs make companies too, but never demo ones.
+    const demos = () =>
+      dataSource
+        .getRepository(Company)
+        .countBy({ demoExpiresAt: Not(IsNull()) });
+    const demosBefore = await demos();
+
+    const response = await fetch(`${baseUrl}/demo`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: '',
+    });
+
+    expect(response.status).toBe(415);
+    expect(response.headers.getSetCookie()).toEqual([]);
+    expect(await demos()).toBe(demosBefore);
+  });
 
   it('lets no demo person sign in with a password', async () => {
     for (const password of ['Password123!', 'Any-password-1', '']) {
@@ -340,7 +359,10 @@ describe('the demo limits', () => {
 
     const answers: { status: number; message: string }[] = [];
     for (let i = 0; i <= DEMOS_PER_CLIENT_PER_HOUR; i++) {
-      const response = await fetch(`${baseUrl}/demo`, { method: 'POST' });
+      const response = await fetch(`${baseUrl}/demo`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+      });
       const { message } = (await response.json()) as { message: string };
       answers.push({ status: response.status, message });
     }
@@ -362,7 +384,11 @@ describe('the demo, switched off', () => {
     );
 
     await expect(
-      controller.create({ ip: '127.0.0.1', userAgent: 'test' }, {} as never),
+      controller.create(
+        { headers: { 'content-type': 'application/json' } } as never,
+        { ip: '127.0.0.1', userAgent: 'test' },
+        {} as never,
+      ),
     ).rejects.toBeInstanceOf(NotFoundException);
   });
 });
