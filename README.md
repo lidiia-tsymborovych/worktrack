@@ -155,9 +155,10 @@ make dev
 
 This starts PostgreSQL in Docker, then the backend (<http://localhost:3001>)
 and the frontend (<http://localhost:3000>) in the same terminal, each line
-prefixed with the app it came from. The frontend is ready first: wait for the
-backend's `Nest application successfully started` line before opening the app,
-or the first page shows "Something went wrong". Both reload on file changes.
+prefixed with the app it came from. The frontend is ready first; until the
+backend's `Nest application successfully started` line, a signed-in page shows
+"WorkTrack is waking up" and opens by itself once the backend answers. Both
+reload on file changes.
 `Ctrl+C` stops the two apps; PostgreSQL keeps running until `make down`.
 
 After pulling a change to `package.json` or `package-lock.json`, run

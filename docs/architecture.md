@@ -148,6 +148,16 @@ backend that can't be reached is an ordinary failed request. `basicClient`
 never refreshes, so it is only for routes that need no session, such as
 sign-in, sign-up and reset.
 
+**When the backend is down or waking up.** `getCurrentUser()`
+(`apps/frontend/lib/api/server/auth.ts`) answers signed out only on a 401, and
+without asking when the browser has no session cookies, so a first visit never
+waits on the backend. Any other failure, or no answer within ten seconds,
+throws. `app/error.tsx` then asks `GET /health`, a public backend route
+without a rate limit that answers 200 when the app and its database are up. If it answers, the failure
+was a real error; if not, the page shows "WorkTrack is waking up" and checks
+every five seconds for two minutes, opening the page as soon as the backend is
+back. The session is kept throughout.
+
 **Rules any change must keep.**
 
 - Every token points to a live session, and its session, user and company

@@ -35,7 +35,7 @@ is already enforced on its own routes, so each can become one grant.
 WorkTrack runs on a development stand with test data. The section "Before a
 production launch" in [`known-issues.md`](./known-issues.md) lists what real
 users need first. The short version: paid always-on hosting and a domain,
-migrations as a release step, a health check, error tracking, and a backup
+migrations as a release step, error tracking and uptime alerts, and a backup
 that has been restored once.
 
 ## 3. Decisions waiting for an owner

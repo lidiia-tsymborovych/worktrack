@@ -26,5 +26,5 @@ export default async function Home() {
   // The owner is led through setup only until it is completed or skipped.
   const setupState = await getOwnerSetupState();
 
-  redirect(setupState?.setupFinished ? "/team" : GETTING_STARTED_PATH);
+  redirect(setupState.setupFinished ? "/team" : GETTING_STARTED_PATH);
 }

@@ -33,6 +33,7 @@ import { GoogleButton } from "../shared/buttons/GoogleButton";
 import { PasswordInput } from "../shared/inputs";
 import { useAuthActions } from "@/hooks/auth/useAuthActions";
 import { useCompleteInvitation } from "@/hooks/auth/useInvitation";
+import { useIsTakingLong } from "@/hooks/useIsTakingLong";
 
 type AuthFormMode = "login" | "signup" | "invitation";
 
@@ -50,6 +51,9 @@ const HEADINGS: Record<AuthFormMode, { title: string; description: string }> = {
     description: "Create your account to join your company.",
   },
 };
+
+// Longer than a backend that is awake ever takes to sign someone in.
+const SLOW_SIGN_IN_MS = 5_000;
 
 type FieldProps = ComponentProps<typeof Input>;
 
@@ -211,6 +215,8 @@ export const AuthForm = ({
     actions.login.isPending ||
     actions.signup.isPending ||
     invitationActions.password.isPending;
+
+  const isSlow = useIsTakingLong(isSubmitting, SLOW_SIGN_IN_MS);
 
   return (
     <AuthCard
@@ -405,6 +411,16 @@ export const AuthForm = ({
             Create account
           </Button>
         </form>
+      )}
+
+      {isSlow && (
+        <p
+          role="status"
+          className="mt-4 text-center text-sm text-muted-foreground"
+        >
+          Waking up the server — the first sign-in after a quiet spell can take
+          up to a minute.
+        </p>
       )}
 
       <div className="my-4 flex items-center gap-3">
