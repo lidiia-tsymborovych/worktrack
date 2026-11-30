@@ -84,7 +84,7 @@ up to a minute while the server wakes up.
 - **Frontend:** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS
   v4, shadcn/ui, TanStack Query, React Hook Form, Zod
 - **Backend:** NestJS 12, TypeORM, PostgreSQL 16, Passport (JWT, Google
-  OAuth), Swagger, ExcelJS, Resend for email
+  OAuth), Swagger, write-excel-file, Resend for email
 - **Testing:** Jest against PostgreSQL (backend), Vitest and Testing Library
   (frontend)
 - **Tooling and hosting:** npm workspaces, Docker Compose (PostgreSQL only),
