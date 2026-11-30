@@ -8,7 +8,6 @@ import { TimeLog } from 'src/time-logs/entities/time-log.entity';
 import { eachDate, isWorkingDay } from 'src/capacity/working-days.util';
 
 import {
-  HISTORY_START,
   PUBLIC_HOLIDAYS,
   SeedData,
   SeedHistory,
@@ -63,7 +62,7 @@ async function insertInChunks<T extends object>(
 
 /**
  * Time up to yesterday, plans up to `plansUntil` and absences since
- * HISTORY_START, from `reportHistory`. Runs once: a company that already holds
+ * `historyStart`, from `reportHistory`. Runs once: a company that already holds
  * time is left as it is.
  */
 export async function seedReportHistory(
@@ -112,12 +111,13 @@ export async function seedReportHistory(
     const user = seed.users.find((u) => u.email === person.email)!;
     const userId = lookup.userId(person.email);
 
-    const start = latest(HISTORY_START, user.joinedOn);
+    const start = latest(seed.historyStart, user.joinedOn);
     const lastLogged = earliest(seed.yesterday, user.lastWorkingDay);
     const lastPlanned = earliest(seed.plansUntil, user.lastWorkingDay);
 
+    // A shorter history drops the absences that ended before it starts.
     const personAbsences = [
-      ...(person.absences ?? []),
+      ...(person.absences ?? []).filter(({ endDate }) => endDate >= start),
       ...PUBLIC_HOLIDAYS.filter(
         (date) => date >= start && date <= lastPlanned,
       ).map((date) => ({

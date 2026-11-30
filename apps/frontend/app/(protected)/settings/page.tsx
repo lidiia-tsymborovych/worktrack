@@ -22,6 +22,7 @@ export default async function SettingsPage() {
 
       <SettingsView
         isOwner={user.role === UserRole.OWNER}
+        isDemo={user.demoExpiresAt !== null}
         profile={{
           firstName: user.firstName,
           lastName: user.lastName,

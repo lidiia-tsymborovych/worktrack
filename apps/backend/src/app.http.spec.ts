@@ -27,8 +27,8 @@ const OWNER_PASSWORD = 'Correct-Horse-1';
 const GOOGLE_COMPANY = `Google sign-up ${RUN}`;
 
 /**
- * The routes that answer without a session: signing up, in and back in, and
- * the health check.
+ * The routes that answer without a session: signing up, in and back in,
+ * starting a demo (off here, so it answers 404), and the health check.
  */
 const PUBLIC_ROUTES = [
   'GET /auth/google/signup',
@@ -47,6 +47,7 @@ const PUBLIC_ROUTES = [
   'GET /invitations/google',
   'GET /invitations/google/authorize',
   'GET /invitations/google/callback',
+  'POST /demo',
   'GET /health',
 ];
 

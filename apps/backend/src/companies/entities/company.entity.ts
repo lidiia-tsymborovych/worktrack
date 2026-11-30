@@ -79,6 +79,17 @@ export class Company {
   })
   setupFinishedAt!: Date | null;
 
+  /**
+   * Set only on a demo company: when it and everything in it is deleted. A
+   * company anyone signed up for has none.
+   */
+  @Column({
+    type: 'timestamp with time zone',
+    name: 'demo_expires_at',
+    nullable: true,
+  })
+  demoExpiresAt!: Date | null;
+
   @CreateDateColumn({
     type: 'timestamp with time zone',
     name: 'created_at',

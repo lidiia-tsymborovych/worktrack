@@ -38,6 +38,7 @@ const employee: CurrentUser = {
   createdAt: "2026-01-01T00:00:00.000Z",
   updatedAt: "2026-01-01T00:00:00.000Z",
   tracksOwnTime: true,
+  demoExpiresAt: null,
 };
 
 // jsdom has no matchMedia; this one lets a test widen the screen.

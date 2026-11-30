@@ -4,7 +4,7 @@ import * as path from 'path';
 import { ProjectStatus } from 'src/projects/enums/project-status.enum';
 import { TeamStatus } from 'src/teams/enums/team-status.enum';
 
-import { HISTORY_START, SeedData } from './seed-config';
+import { SeedData } from './seed-config';
 
 const TARGET = path.resolve(__dirname, '../../docs/TEST-CREDENTIALS.md');
 
@@ -78,7 +78,7 @@ ${projects}
 
 ## History
 
-Seeded for ${seed.today}: time from ${HISTORY_START} up to the day before, plans
+Seeded for ${seed.today}: time from ${seed.historyStart} up to the day before, plans
 up to ${seed.plansUntil}. What each person logs and plans, and the story it tells,
 is \`REPORT_HISTORY\` in the seed config. Sign in as the owner for the whole
 company, or as a manager for their team.

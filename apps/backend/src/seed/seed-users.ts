@@ -4,11 +4,7 @@ import { UserStatus } from 'src/users/enums/user-role.enum';
 import { UserCapacity } from 'src/capacity/entities/user-capacity.entity';
 import { addDays } from 'src/capacity/working-days.util';
 
-import {
-  ACCOUNTS_CREATED_AT,
-  CAPACITY_VALID_FROM,
-  SeedData,
-} from './seed-config';
+import { SeedData } from './seed-config';
 
 export async function seedUsers(
   manager: EntityManager,
@@ -41,7 +37,7 @@ export async function seedUsers(
         lastWorkingDay: data.lastWorkingDay ?? null,
         createdAt: data.joinedOn
           ? new Date(`${data.joinedOn}T00:00:00Z`)
-          : ACCOUNTS_CREATED_AT,
+          : seed.startedAt,
       }),
     );
 
@@ -52,7 +48,7 @@ export async function seedUsers(
         capacityRepo.create({
           companyId,
           userId: user.id,
-          validFrom: CAPACITY_VALID_FROM,
+          validFrom: seed.historyStart,
           minutesPerWeek,
         }),
       );

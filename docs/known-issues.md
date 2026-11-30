@@ -321,7 +321,8 @@ but a running query or a wait on a row lock has no limit.
 **Rate limits** — _security and reliability._ The counters live in each
 process's memory, so a restart resets them and two instances would count
 apart. The per-client limit counts `req.ip`, which behind Render is a shared
-Cloudflare address, so a busy morning can block sign-in for everyone. The
+Cloudflare address, so a busy morning can block sign-in for everyone, and the
+demo's five an hour per address are five an hour for all visitors. The
 per-account limit is keyed by the submitted email and counts every attempt, so
 five requests a minute with a colleague's address lock that colleague out.
 Revisit all three with the production host.

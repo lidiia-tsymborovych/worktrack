@@ -458,7 +458,9 @@ not only at runtime.
 
 Render needs everything marked required in `apps/backend/.env.sample`, plus
 `DATABASE_URL`, `DATABASE_SSL=true`, `NODE_ENV=production` and
-`AUTH_COOKIE_SECURE=true`. Its secrets differ from the local ones deliberately: a
+`AUTH_COOKIE_SECURE=true`. `DEMO_ENABLED=true` turns on "Try the demo" there;
+without it the button answers that the demo isn't available. Its secrets differ
+from the local ones deliberately: a
 token from one environment must not be valid in another. `REFRESH_TOKEN_SECRET`
 must also differ from `ACCESS_TOKEN_SECRET`, or the backend refuses to start.
 

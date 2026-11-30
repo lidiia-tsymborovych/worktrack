@@ -10,6 +10,7 @@ import { DiscardChangesModal } from "@/app/components/shared/DiscardChangesModal
 
 import { SettingsSidebar } from "./SettingsSidebar";
 import { ProfileSettings, type Profile } from "./profile/ProfileSettings";
+import { DemoSignInNotice } from "./security/DemoSignInNotice";
 import {
   SecuritySettings,
   type SignInMethods,
@@ -19,6 +20,8 @@ import { resolveSettingsTab, type SettingsTab } from "./settings-tabs";
 
 type SettingsViewProps = {
   isOwner: boolean;
+  /** A demo company's people sign in through the demo, with no password. */
+  isDemo: boolean;
   /**
    * The person and how they sign in, as the server knows them before the page
    * loads.
@@ -29,6 +32,7 @@ type SettingsViewProps = {
 
 export const SettingsView = ({
   isOwner,
+  isDemo,
   profile,
   signIn,
 }: SettingsViewProps) => {
@@ -84,12 +88,15 @@ export const SettingsView = ({
             />
           )}
 
-          {activeTab === "security" && (
-            <SecuritySettings
-              signIn={signIn}
-              onDirtyChange={setHasUnsavedChanges}
-            />
-          )}
+          {activeTab === "security" &&
+            (isDemo ? (
+              <DemoSignInNotice />
+            ) : (
+              <SecuritySettings
+                signIn={signIn}
+                onDirtyChange={setHasUnsavedChanges}
+              />
+            ))}
 
           {activeTab === "company" && isOwner && (
             <CompanySettings onDirtyChange={setHasUnsavedChanges} />

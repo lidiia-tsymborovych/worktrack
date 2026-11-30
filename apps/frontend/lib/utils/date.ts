@@ -49,6 +49,13 @@ export function todayISODate(timeZone?: string): string {
   return isoDateInTimeZone(new Date(), timeZone);
 }
 
+const HOUR_MS = 60 * 60_000;
+
+/** Whole hours from now until `instant`, rounded up and at least one. */
+export function hoursUntil(instant: string): number {
+  return Math.max(1, Math.ceil((Date.parse(instant) - Date.now()) / HOUR_MS));
+}
+
 /** e.g. "1h 30m", "2h" or "45m"; zero reads "0h". */
 export function formatDuration(minutes: number): string {
   const hours = Math.floor(minutes / 60);

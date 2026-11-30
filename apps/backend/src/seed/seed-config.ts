@@ -37,9 +37,14 @@ import { lastDayOfMonth } from 'src/reporting/reporting-months.util';
 export interface SeedOptions {
   /** The day the data is built for; the story is counted from it. */
   today: string;
+  /**
+   * The company's first day, the first one Reports and Periods offer. Everyone
+   * joined that day unless their entry says otherwise, so their expected hours
+   * and the history start there too.
+   */
+  historyStart: string;
   /** The cases only tests need: someone on no team, long names, an archived team. */
   includeTestCases: boolean;
-  password: string;
   emailDomain: string;
   ownerEmail: string;
   company: { id?: string; companyName: string; slug: string };
@@ -55,8 +60,8 @@ const isCalendarDate = (date: string) => {
   );
 };
 
-/** The options `make seed` runs with, from the SEED_* variables. */
-export function readSeedOptions(): SeedOptions {
+/** The options `make seed` runs with, and the one password it gives everyone. */
+export function readSeedOptions(): SeedOptions & { password: string } {
   const readEnv = (key: string) => process.env[key]?.trim() || undefined;
 
   const today = readEnv('SEED_TODAY') ?? todayISODate('UTC');
@@ -77,6 +82,7 @@ export function readSeedOptions(): SeedOptions {
 
   return {
     today,
+    historyStart: DEFAULT_HISTORY_START,
     includeTestCases: readEnv('SEED_TEST_CASES') !== 'false',
     password: readEnv('SEED_PASSWORD') ?? 'Password123!',
     emailDomain,
@@ -94,18 +100,8 @@ export function readSeedOptions(): SeedOptions {
 // Days that stay put.
 // ---------------------------------------------------------------------------
 
-/**
- * The company's first day, the first one Reports and Periods offer. Everyone
- * joined that day unless their entry says otherwise, so their expected hours
- * and the history start there too.
- */
-export const CAPACITY_VALID_FROM = '2026-06-01';
-
-export const HISTORY_START = CAPACITY_VALID_FROM;
-
-export const COMPANY_CREATED_AT = new Date(`${CAPACITY_VALID_FROM}T00:00:00Z`);
-
-export const ACCOUNTS_CREATED_AT = COMPANY_CREATED_AT;
+/** Where `make seed` starts the history. */
+const DEFAULT_HISTORY_START = '2026-06-01';
 
 const MONDAY = 0;
 const TUESDAY = 1;
@@ -306,9 +302,9 @@ export interface SeedPlan {
 
 export interface SeedHistory {
   email: string;
-  /** Logged on every working day from HISTORY_START up to yesterday. */
+  /** Logged on every working day from the history's start up to yesterday. */
   work: SeedWork[];
-  /** Planned on every working day from HISTORY_START up to PLANS_UNTIL. */
+  /** Planned on every working day from the history's start up to PLANS_UNTIL. */
   plan: SeedPlan[];
   /** Working days with nothing logged. */
   missedDays?: string[];
@@ -331,12 +327,16 @@ export interface SeedHistory {
 /** The data for one company, counted from `today`. */
 export function buildSeedData({
   today,
+  historyStart,
   includeTestCases,
   emailDomain,
   ownerEmail,
   company,
 }: SeedOptions) {
   const at = (localPart: string) => `${localPart}@${emailDomain}`;
+
+  /** When the company and its accounts were created. */
+  const STARTED_AT = new Date(`${historyStart}T00:00:00Z`);
 
   const MONDAY_THIS_WEEK = weekRange(today, WeekDay.MONDAY).start;
 
@@ -367,9 +367,9 @@ export function buildSeedData({
     currency: 'USD',
     weekStartDay: WeekDay.MONDAY,
     standardWorkHoursPerDay: 8,
-    createdAt: COMPANY_CREATED_AT,
+    createdAt: STARTED_AT,
     // The owner set the company up, so the setup guide doesn't open.
-    setupFinishedAt: COMPANY_CREATED_AT,
+    setupFinishedAt: STARTED_AT,
   };
 
   /** Drops what only tests need when they are left out. */
@@ -1519,6 +1519,8 @@ export function buildSeedData({
 
   return {
     today,
+    historyStart,
+    startedAt: STARTED_AT,
     yesterday: YESTERDAY,
     plansUntil: PLANS_UNTIL,
     ownerEmail,

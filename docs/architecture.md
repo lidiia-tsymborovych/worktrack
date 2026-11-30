@@ -108,6 +108,24 @@ without one. Tighter limits a minute (`auth/rate-limit/`): sign-in, sign-up and
 forgot-password 20 per client address and 5 per email; reset-password and
 completing a Google link 20 per client address; a password change 5 per session
 and 5 per account; refresh 20 and sending an invitation 20 per session.
+Starting a demo is limited to 5 an hour per client address, and switching
+person in one to 10 a minute per session.
+
+**The demo.** With `DEMO_ENABLED=true`, the public `POST /demo` builds a demo
+company and signs the visitor in as its owner; without it the route answers
+404. The company is the seed's story without its test-only cases
+(`buildSeedData`, `apps/backend/src/demo/demo.service.ts`), counted from today
+with this month and the three before it, and `companies.demo_expires_at` a day
+ahead. Its people have addresses on `<key>.demo.worktrack.test` and no
+password, so the demo is the only way in: `POST /demo/view-as` moves a demo
+session to the company's owner, a manager (Sarah Whitman) or an employee (John
+Davies). Routes marked `@NotInDemo` refuse a demo company: inviting, changing
+or setting a password and linking Google; no reset email goes to a demo
+address. A build runs in one transaction under an advisory lock: it deletes
+the expired demo companies, then answers 503 when 30 are live. Expired ones are
+also deleted every night at 03:30. Deleting removes the company's project
+members first, as `project_users` points at the users with `NO ACTION`, then
+the company, whose cascade takes the rest.
 
 **Google.** Four OAuth flows, each with its own strategy, callback URL and
 state cookie: sign-in, sign-up (the only one that may start a company),

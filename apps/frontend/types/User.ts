@@ -23,6 +23,8 @@ export interface User {
 export interface CurrentUser extends User {
   /** Hours to log today or ahead, or an active project to log on. */
   tracksOwnTime: boolean;
+  /** In a demo company, when it is deleted; otherwise null. */
+  demoExpiresAt: string | null;
 }
 
 /** What deactivating someone with a given last working day deletes. */
