@@ -670,7 +670,10 @@ export class TimeLogsService {
 
     const pa = await repo.findOne({
       where: { id: projectActivityId },
-      relations: ['project', 'activity'],
+      relations: {
+        project: true,
+        activity: true,
+      },
     });
 
     if (!pa || pa.companyId !== user.companyId) {

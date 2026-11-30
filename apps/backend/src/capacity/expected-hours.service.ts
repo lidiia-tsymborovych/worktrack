@@ -363,7 +363,13 @@ export class ExpectedHoursService {
         startDate: LessThanOrEqual(to),
         endDate: MoreThanOrEqual(from),
       },
-      select: ['userId', 'type', 'startDate', 'endDate', 'minutes'],
+      select: {
+        userId: true,
+        type: true,
+        startDate: true,
+        endDate: true,
+        minutes: true,
+      },
     });
 
     const byUser = new Map<string, AbsenceSpan[]>();

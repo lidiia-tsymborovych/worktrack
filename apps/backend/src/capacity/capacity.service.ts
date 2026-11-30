@@ -105,12 +105,19 @@ export class CapacityService {
   ): Promise<CompanyCalendar> {
     const company = await manager.findOne(Company, {
       where: { id: companyId },
-      select: ['id', 'timezone', 'standardWorkHoursPerDay'],
+      select: {
+        id: true,
+        timezone: true,
+        standardWorkHoursPerDay: true,
+      },
     });
     const changes = await manager.find(CompanyStandardDay, {
       where: { companyId },
       order: { validFrom: 'ASC' },
-      select: ['validFrom', 'hoursPerDay'],
+      select: {
+        validFrom: true,
+        hoursPerDay: true,
+      },
     });
 
     if (!company) throw new NotFoundException('Company not found');
@@ -149,7 +156,11 @@ export class CapacityService {
         validFrom: LessThanOrEqual(until),
       },
       order: { userId: 'ASC', validFrom: 'ASC' },
-      select: ['userId', 'validFrom', 'minutesPerWeek'],
+      select: {
+        userId: true,
+        validFrom: true,
+        minutesPerWeek: true,
+      },
     });
 
     const byUser = new Map<string, UserCapacity[]>();
@@ -212,11 +223,20 @@ export class CapacityService {
 
     const users = await manager.find(User, {
       where: { companyId, id: In(userIds) },
-      select: ['id', 'createdAt', 'status', 'lastWorkingDay'],
+      select: {
+        id: true,
+        createdAt: true,
+        status: true,
+        lastWorkingDay: true,
+      },
     });
     const inactivePeriods = await manager.find(UserInactivePeriod, {
       where: { companyId, userId: In(userIds) },
-      select: ['userId', 'lastWorkingDay', 'firstDayBack'],
+      select: {
+        userId: true,
+        lastWorkingDay: true,
+        firstDayBack: true,
+      },
     });
 
     for (const user of users) {
@@ -302,7 +322,10 @@ export class CapacityService {
       this.repo.findOne({
         where: { companyId, userId, validFrom: MoreThan(today) },
         order: { validFrom: 'ASC' },
-        select: ['validFrom', 'minutesPerWeek'],
+        select: {
+          validFrom: true,
+          minutesPerWeek: true,
+        },
       }),
     ]);
     const upcoming = next
@@ -469,7 +492,10 @@ export class CapacityService {
     const [company, current, upcoming] = await Promise.all([
       this.companyRepo.findOne({
         where: { id: companyId },
-        select: ['id', 'standardWorkHoursPerDay'],
+        select: {
+          id: true,
+          standardWorkHoursPerDay: true,
+        },
       }),
       this.standardDayRepo.findOne({
         where: { companyId, validFrom: LessThanOrEqual(today) },
@@ -509,7 +535,10 @@ export class CapacityService {
       // Saves queue on the company's row, so two can't both stay scheduled.
       const company = await manager.findOne(Company, {
         where: { id: companyId },
-        select: ['id', 'standardWorkHoursPerDay'],
+        select: {
+          id: true,
+          standardWorkHoursPerDay: true,
+        },
         // Not FOR UPDATE, which would also hold up every time log or plan
         // that points at the company until this save ends.
         lock: { mode: 'for_no_key_update' },
@@ -598,7 +627,10 @@ export class CapacityService {
   ): Promise<Pick<User, 'id' | 'status'>> {
     const user = await this.userRepo.findOne({
       where: { id: userId, companyId },
-      select: ['id', 'status'],
+      select: {
+        id: true,
+        status: true,
+      },
     });
 
     if (!user) throw new NotFoundException('User not found');

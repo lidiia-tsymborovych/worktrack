@@ -780,7 +780,12 @@ export class AbsencesService {
         companyId: recorder.companyId,
         status: UserStatus.ACTIVE,
       },
-      select: ['id', 'email', 'companyId', 'role'],
+      select: {
+        id: true,
+        email: true,
+        companyId: true,
+        role: true,
+      },
     });
 
     for (const planner of planners) {

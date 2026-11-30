@@ -827,7 +827,11 @@ export class PlanningService {
     const repo = (manager ?? this.dataSource.manager).getRepository(Company);
     const company = await repo.findOne({
       where: { id: companyId },
-      select: ['id', 'timezone', 'weekStartDay'],
+      select: {
+        id: true,
+        timezone: true,
+        weekStartDay: true,
+      },
     });
 
     if (!company) throw new NotFoundException('Company not found');
@@ -1011,7 +1015,10 @@ export class PlanningService {
     manager: EntityManager,
   ): Promise<void> {
     const user = await manager.findOne(User, {
-      select: ['id', 'status'],
+      select: {
+        id: true,
+        status: true,
+      },
       where: { id: userId, companyId },
     });
 

@@ -11,7 +11,10 @@ export const findCompanyToday = async (
 ): Promise<string> => {
   const company = await manager.getRepository(Company).findOne({
     where: { id: companyId },
-    select: ['id', 'timezone'],
+    select: {
+      id: true,
+      timezone: true,
+    },
   });
 
   return todayISODate(company?.timezone);

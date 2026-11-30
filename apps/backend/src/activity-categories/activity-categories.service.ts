@@ -167,15 +167,6 @@ export class ActCategoriesService {
   async list(user: AuthUser, query: ActivityCategoriesQuery) {
     const qb = this.repo
       .createQueryBuilder('category')
-      .loadRelationCountAndMap(
-        'category.activitiesCount',
-        'category.activities',
-        'activity',
-        (activities) =>
-          activities.andWhere('activity.status = :activeActivity', {
-            activeActivity: ActivityStatus.ACTIVE,
-          }),
-      )
       .where('category.companyId = :companyId', {
         companyId: user.companyId,
       });
@@ -200,7 +191,7 @@ export class ActCategoriesService {
     return { results: await this.withActivitySummary(categories, user), count };
   }
 
-  /** Its first active activities, and how many of them a project offers. */
+  /** How many active activities it has, the first few, and how many of them a project offers. */
   private async withActivitySummary(
     categories: ActCategory[],
     user: AuthUser,
@@ -228,6 +219,7 @@ export class ActCategoriesService {
 
       return {
         ...category,
+        activitiesCount: own.length,
         firstActivities: own
           .slice(0, FIRST_ACTIVITIES_SHOWN)
           .map(({ id, name }) => ({ id, name })),

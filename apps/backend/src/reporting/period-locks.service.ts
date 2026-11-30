@@ -123,7 +123,9 @@ export class PeriodLocksService {
           status: ReportingPeriodStatus.OPEN,
           ...(among && { month: In(among) }),
         },
-        select: ['month'],
+        select: {
+          month: true,
+        },
         ...(manager && { lock: { mode: 'pessimistic_read' } }),
       },
     );

@@ -655,7 +655,10 @@ export class PeopleReportService {
   private async weekStartDayOf(companyId: string): Promise<WeekDay> {
     const company = await this.companyRepo.findOneOrFail({
       where: { id: companyId },
-      select: ['id', 'weekStartDay'],
+      select: {
+        id: true,
+        weekStartDay: true,
+      },
     });
     return company.weekStartDay;
   }

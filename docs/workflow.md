@@ -111,7 +111,7 @@ major from `engines.node` (`^24.15.0`, the Nest schematics' minimum) and picks
 the patch itself.
 
 `npm audit` still reports moderate advisories whose only fix is a major upgrade
-(jest, typeorm, exceljs, `@tailwindcss/typography`). Never run
+(jest, exceljs, `@tailwindcss/typography`). Never run
 `npm audit fix --force`: it installs those majors, and for jest and exceljs it
 downgrades them. The deprecation warnings on `npm ci` come mostly from exceljs,
 already at its latest version.

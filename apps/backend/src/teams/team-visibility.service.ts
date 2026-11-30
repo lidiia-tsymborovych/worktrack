@@ -258,7 +258,11 @@ export class TeamVisibilityService {
       if (!firstMissed) return;
 
       const person = await manager.findOne(User, {
-        select: ['id', 'firstName', 'lastName'],
+        select: {
+          id: true,
+          firstName: true,
+          lastName: true,
+        },
         where: { id: userId, companyId: user.companyId },
       });
       if (!person) throw new NotFoundException('User not found');
@@ -533,7 +537,11 @@ export class TeamVisibilityService {
     manager: EntityManager = this.repo.manager,
   ): Promise<(DaySpan & { userId: string })[]> {
     const memberships = await manager.find(TeamMembership, {
-      select: ['userId', 'joinedAt', 'leftAt'],
+      select: {
+        userId: true,
+        joinedAt: true,
+        leftAt: true,
+      },
       where: { companyId: user.companyId, teamId, userId: In(userIds) },
     });
     return memberships.map(({ userId, joinedAt, leftAt }) => ({
@@ -555,7 +563,9 @@ export class TeamVisibilityService {
     if (user.role === UserRole.OWNER) return null;
 
     const memberships = await manager.find(TeamMembership, {
-      select: ['teamId'],
+      select: {
+        teamId: true,
+      },
       where: {
         userId: user.id,
         companyId: user.companyId,

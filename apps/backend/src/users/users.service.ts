@@ -30,6 +30,8 @@ import type { AuthUser } from 'src/auth/auth-strategies/types';
 import { AuthSession } from 'src/auth/entities/auth-session.entity';
 import { CapacityService } from 'src/capacity/capacity.service';
 import { ProjectStatus } from 'src/projects/enums/project-status.enum';
+import { Project } from 'src/projects/entities/project.entity';
+import { countPerParent } from 'src/lib/utils/count-per-parent.util';
 import { andWhereEveryWordInAny } from 'src/lib/utils/contains-text.util';
 import { orderByName } from 'src/lib/utils/order-by-name.util';
 import { Team } from 'src/teams/entities/team.entity';
@@ -122,7 +124,9 @@ export class UsersService {
   ): Promise<User | null> {
     return this.getRepository(manager).findOne({
       where: { email: email.toLowerCase().trim() },
-      relations: ['company'],
+      relations: {
+        company: true,
+      },
     });
   }
 
@@ -132,7 +136,9 @@ export class UsersService {
   ): Promise<User | null> {
     return this.getRepository(manager).findOne({
       where: { googleId },
-      relations: ['company'],
+      relations: {
+        company: true,
+      },
     });
   }
 
@@ -142,7 +148,9 @@ export class UsersService {
   ): Promise<User | null> {
     return this.getRepository(manager).findOne({
       where: { id },
-      relations: ['company'],
+      relations: {
+        company: true,
+      },
     });
   }
 
@@ -188,16 +196,7 @@ export class UsersService {
       .andWhere('(u.role != :owner OR u.id = :viewerId)', {
         owner: UserRole.OWNER,
         viewerId: user.id,
-      })
-      .loadRelationCountAndMap(
-        'u.projectsCount',
-        'u.projects',
-        'project',
-        (projects) =>
-          projects.andWhere('project.status = :activeProject', {
-            activeProject: ProjectStatus.ACTIVE,
-          }),
-      );
+      });
 
     if (query.status) {
       qb.andWhere('u.status = :status', { status: query.status });
@@ -222,21 +221,38 @@ export class UsersService {
       .getManyAndCount();
 
     const userIds = users.map((listed) => listed.id);
-    const [memberships, weeklyMinutesByUser] = await Promise.all([
-      this.openMembershipsFor(companyId, userIds, user),
-      user.role === UserRole.OWNER
-        ? this.weeklyMinutesFor(companyId, userIds)
-        : null,
-    ]);
+    const [projectsCount, memberships, weeklyMinutesByUser] = await Promise.all(
+      [
+        this.countActiveProjects(userIds, manager),
+        this.openMembershipsFor(companyId, userIds, user),
+        user.role === UserRole.OWNER
+          ? this.weeklyMinutesFor(companyId, userIds)
+          : null,
+      ],
+    );
 
     const teamByUser = this.teamByUser(memberships);
     const results = users.map((listed) => ({
       ...listed,
+      projectsCount: projectsCount.get(listed.id) ?? 0,
       team: teamByUser.get(listed.id) ?? null,
       weeklyMinutes: weeklyMinutesByUser?.get(listed.id),
     }));
 
     return { results, count };
+  }
+
+  /** How many active projects each person is on. */
+  private countActiveProjects(userIds: string[], manager?: EntityManager) {
+    return countPerParent(
+      (manager ?? this.dataSource.manager)
+        .getRepository(Project)
+        .createQueryBuilder('project')
+        .innerJoin('project_users', 'pu', 'pu.project_id = project.id')
+        .where('project.status = :active', { active: ProjectStatus.ACTIVE }),
+      'pu.user_id',
+      userIds,
+    );
   }
 
   /** Each person's one team now, as the lists and the person panel show it. */
@@ -593,7 +609,9 @@ export class UsersService {
         leftAt: IsNull(),
         team: { status: TeamStatus.ACTIVE },
       },
-      relations: ['team'],
+      relations: {
+        team: true,
+      },
     });
 
     if (lead) {

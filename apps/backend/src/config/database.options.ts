@@ -1,5 +1,5 @@
 import { ConfigService } from '@nestjs/config';
-import { SnakeNamingStrategy } from 'typeorm-naming-strategies';
+import { SnakeNamingStrategy } from './snake-naming.strategy';
 
 export type ReadEnv = (key: string) => string | undefined;
 
@@ -30,8 +30,9 @@ export function databaseConnectionOptions(env: ReadEnv) {
     namingStrategy: new SnakeNamingStrategy(),
     ssl: env('DATABASE_SSL') === 'true' ? { rejectUnauthorized: true } : false,
     connectTimeoutMS: POOL_WAIT_LIMIT_MS,
-    // A missing value in a find, count or exists would otherwise drop the
-    // condition and match any row. Update and delete criteria aren't covered.
+    // A missing value in a where (finds, and the criteria of updates and
+    // deletes) would otherwise drop the condition and match any row. TypeORM
+    // 1's default too; kept explicit.
     invalidWhereValuesBehavior: {
       null: 'throw' as const,
       undefined: 'throw' as const,

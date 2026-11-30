@@ -105,7 +105,9 @@ export class TeamsService {
         teamId: Not(exceptTeamId),
         team: { status: TeamStatus.ACTIVE },
       },
-      relations: ['team'],
+      relations: {
+        team: true,
+      },
     });
   }
 
@@ -281,7 +283,11 @@ export class TeamsService {
   async getTeamById(id: string, companyId: string): Promise<Team> {
     const team = await this.teamRepo.findOne({
       where: { id, companyId },
-      relations: ['memberships', 'memberships.user'],
+      relations: {
+        memberships: {
+          user: true,
+        },
+      },
     });
 
     if (!team) {
@@ -351,7 +357,9 @@ export class TeamsService {
   ): Promise<TeamArchiveImpact> {
     const openMemberships = await manager.getRepository(TeamMembership).find({
       where: { teamId, companyId, leftAt: IsNull() },
-      relations: ['user'],
+      relations: {
+        user: true,
+      },
       order: { user: { firstName: 'ASC', lastName: 'ASC' } },
     });
     const pendingInvitationCount = await manager
@@ -444,7 +452,10 @@ export class TeamsService {
       const day = await this.changeDay(manager, companyId, dto.date);
       const { timezone } = await manager.findOneOrFail(Company, {
         where: { id: companyId },
-        select: ['id', 'timezone'],
+        select: {
+          id: true,
+          timezone: true,
+        },
       });
       const joinedCompanyOn = isoDateIn(user.createdAt, timezone);
       if (day < joinedCompanyOn) {
@@ -498,7 +509,9 @@ export class TeamsService {
 
         return await trxMembershipRepo.findOneOrFail({
           where: { id: saved.id },
-          relations: ['user'],
+          relations: {
+            user: true,
+          },
         });
       } catch (error: unknown) {
         if (isDatabaseConflictError(error)) {
@@ -625,7 +638,9 @@ export class TeamsService {
 
         return await membershipRepo.findOneOrFail({
           where: { id: saved.id },
-          relations: ['user'],
+          relations: {
+            user: true,
+          },
         });
       } catch (error: unknown) {
         if (isDatabaseConflictError(error)) {

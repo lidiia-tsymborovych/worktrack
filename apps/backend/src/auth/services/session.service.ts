@@ -141,7 +141,10 @@ export class SessionService {
   ) {
     const current = await manager.getRepository(User).findOne({
       where: { id: user.id },
-      select: ['id', 'status'],
+      select: {
+        id: true,
+        status: true,
+      },
       lock: { mode: 'pessimistic_read' },
     });
 

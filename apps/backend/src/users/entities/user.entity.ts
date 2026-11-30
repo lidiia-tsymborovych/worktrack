@@ -137,7 +137,12 @@ export class User {
   })
   absences!: Absence[];
 
-  @ManyToMany(() => Project, (project) => project.users)
+  // The junction's user FK, as the schema has it: TypeORM 1 would otherwise
+  // default it to CASCADE, where 0.3 left it NO ACTION.
+  @ManyToMany(() => Project, (project) => project.users, {
+    onDelete: 'NO ACTION',
+    onUpdate: 'NO ACTION',
+  })
   projects?: Project[];
 
   // Not a column — the active projects count, filled in by the people list.

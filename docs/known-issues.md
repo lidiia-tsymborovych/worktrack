@@ -371,6 +371,5 @@ From `npm audit`. Each waits until its package is updated for another reason.
   `archiver`.
 - **`postcss-selector-parser` inside `@tailwindcss/typography`** — runs at
   build time, on our own CSS.
-- **`glob` inside TypeORM** — only the migration CLI a developer runs.
 - **`glob` inside Jest's coverage tooling** (`test-exclude`) — runs on a
   developer's machine or in CI, never in a deployed app.
