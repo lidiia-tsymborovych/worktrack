@@ -298,6 +298,17 @@ server-side reads give up after ten seconds; `proxy.ts` waits as long as the
 backend takes. A timeout on its refresh would sign people out, since the
 backend still completes a rotation the proxy gave up on.
 
+**The demo's waiting hint** — _UX, low._ Five seconds after Try the demo, a
+hint (`SlowStartNotice` in `HeroActions`) says the server needs up to a minute
+to wake. On the stand a demo takes longer than that even with the backend
+awake, since about 400 queries run one after another, so the hint shows every
+time and its reason is often wrong. It is also narrower than the row of
+buttons above it (`max-w-md`), and the spinner widens Try the demo, shifting
+the other two buttons. Fix: word it for both cases, "Building your demo
+company… This usually takes a few seconds, or up to a minute if the server
+has been asleep."; match its width to the button row; and write the demo's
+rows in batches to shorten the wait.
+
 **Migrations are applied by hand** — _reliability._ `make migrate-neon` is a
 guided dry run and a typed confirmation, run from a laptop; it has to become a
 release step.
