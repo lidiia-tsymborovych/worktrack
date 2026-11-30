@@ -20,7 +20,11 @@ export const findActiveTeam = async (
 ): Promise<Team> => {
   const team = await teamRepository.findOne({
     where: { id: teamId, companyId },
-    select: ['id', 'name', 'status'],
+    select: {
+      id: true,
+      name: true,
+      status: true,
+    },
     lock: lock
       ? {
           mode: lock === 'share' ? 'pessimistic_read' : 'pessimistic_write',

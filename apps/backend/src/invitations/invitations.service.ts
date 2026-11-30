@@ -673,7 +673,10 @@ export class InvitationsService {
     // the same moment waits for this membership and then refuses.
     const team = await teamRepository.findOne({
       where: { id: invitation.teamId, companyId: invitation.companyId },
-      select: ['id', 'status'],
+      select: {
+        id: true,
+        status: true,
+      },
       lock: { mode: 'pessimistic_read' },
     });
 

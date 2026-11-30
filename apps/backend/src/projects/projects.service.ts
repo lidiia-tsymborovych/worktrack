@@ -37,6 +37,7 @@ import { ActivityStatus } from 'src/activities/enums/activity-status.enum';
 import { isDatabaseConflictError } from 'src/lib/utils/is-db-conflict-error';
 import { andWhereAnyContains } from 'src/lib/utils/contains-text.util';
 import { orderByName } from 'src/lib/utils/order-by-name.util';
+import { countPerParent } from 'src/lib/utils/count-per-parent.util';
 import { pageOffset } from 'src/lib/dtos/pagination-query.dto';
 
 /**
@@ -124,7 +125,9 @@ export class ProjectsService {
 
     const existingProjectActivities = await projectActivityRepo.find({
       where: { project: { id: project.id } },
-      relations: ['activity'],
+      relations: {
+        activity: true,
+      },
     });
     const existingMap = new Map(
       existingProjectActivities.map((pa) => [pa.activity.id, pa]),
@@ -259,11 +262,13 @@ export class ProjectsService {
     const repo = manager ? manager.getRepository(Project) : this.repo;
     const project = await repo.findOne({
       where: { id, companyId },
-      relations: [
-        'projectActivities',
-        'projectActivities.activity',
-        'projectActivities.activity.category',
-      ],
+      relations: {
+        projectActivities: {
+          activity: {
+            category: true,
+          },
+        },
+      },
     });
 
     if (!project) {
@@ -431,7 +436,6 @@ export class ProjectsService {
       .createQueryBuilder('project')
       .leftJoinAndSelect('project.projectActivities', 'projectActivities')
       .leftJoinAndSelect('projectActivities.activity', 'activity')
-      .loadRelationCountAndMap('project.membersCount', 'project.users')
       .where('project.companyId = :companyId', { companyId: user.companyId });
 
     if (query.status) {
@@ -454,6 +458,17 @@ export class ProjectsService {
       .skip(pageOffset(query))
       .take(query.pageSize)
       .getManyAndCount();
+
+    const membersCount = await countPerParent(
+      this.userRepo
+        .createQueryBuilder('u')
+        .innerJoin('project_users', 'pu', 'pu.user_id = u.id'),
+      'pu.project_id',
+      results.map((project) => project.id),
+    );
+    results.forEach((project) => {
+      project.membersCount = membersCount.get(project.id) ?? 0;
+    });
 
     return { results: results.map(withOfferedActivities), count };
   }

@@ -740,7 +740,10 @@ export class ReportingService {
 
     const team = await this.periodRepo.manager.findOne(Team, {
       where: { id: teamId, companyId: user.companyId },
-      select: ['id', 'name'],
+      select: {
+        id: true,
+        name: true,
+      },
     });
     return team?.name ?? null;
   }

@@ -58,7 +58,11 @@ export class NotificationsService {
   ): Promise<string | null> {
     const inviter = invitedById
       ? await manager.getRepository(User).findOne({
-          select: ['id', 'role', 'status'],
+          select: {
+            id: true,
+            role: true,
+            status: true,
+          },
           where: { id: invitedById, companyId },
         })
       : null;
@@ -69,7 +73,10 @@ export class NotificationsService {
     if (!teamId) return null;
 
     const teamManager = await manager.getRepository(TeamMembership).findOne({
-      select: ['id', 'userId'],
+      select: {
+        id: true,
+        userId: true,
+      },
       where: {
         companyId,
         teamId,

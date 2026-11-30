@@ -21,7 +21,9 @@ export async function seedProjects(
 
     let project = await projectRepo.findOne({
       where: { companyId, name: data.name },
-      relations: ['users'],
+      relations: {
+        users: true,
+      },
     });
 
     if (!project) {

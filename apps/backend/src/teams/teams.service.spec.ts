@@ -102,7 +102,9 @@ describe('TeamsService', () => {
 
   const activeMemberIds = async (teamId: string): Promise<string[]> => {
     const memberships = await dataSource.getRepository(TeamMembership).find({
-      select: ['userId'],
+      select: {
+        userId: true,
+      },
       where: { teamId, leftAt: IsNull() },
     });
 

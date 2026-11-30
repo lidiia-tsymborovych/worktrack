@@ -134,7 +134,10 @@ describe('the demo', () => {
       // Its people are on its own domain, with no password.
       const people = await dataSource.getRepository(User).find({
         where: { companyId: demoId },
-        select: ['email', 'passwordHash'],
+        select: {
+          email: true,
+          passwordHash: true,
+        },
       });
       const domain = ownerEmail.split('@')[1];
       expect(people.length).toBeGreaterThan(20);
