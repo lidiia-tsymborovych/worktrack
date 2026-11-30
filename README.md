@@ -252,9 +252,9 @@ It is off in production unless `ENABLE_SWAGGER=true` is set.
 
 ## Current Status
 
-Under active development, on a shared development stand (the one hosted copy,
-on Vercel, Render and Neon) with test data only; there is no production
-environment yet, by decision. What works today, the test
-coverage and the engineering state are in
-[`docs/business_architecture_docs.md`](docs/business_architecture_docs.md) §6;
-how the stand is deployed is in [`docs/workflow.md`](docs/workflow.md).
+An independent personal repository, separate from the company project
+WorkTrack started as. It has its own deployment, the live demo above, on
+Vercel, Render and Neon, with test data only; there is no production
+environment. What works today, the test coverage and the engineering state are
+in [`docs/business_architecture_docs.md`](docs/business_architecture_docs.md)
+§6; how the demo is deployed is in [`docs/workflow.md`](docs/workflow.md).
