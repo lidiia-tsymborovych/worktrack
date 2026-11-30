@@ -1,32 +1,92 @@
 # WorkTrack
 
-WorkTrack is a full-stack time tracking application for a single services company. Employees log working hours against the projects they are assigned to, and managers and owners get visibility into projects, teams and where the time went.
+WorkTrack is a full-stack time tracking application for a services company.
+Employees log their week against the projects they are assigned to; managers
+see their team's week, plan upcoming work and correct time; the owner sees the
+whole company, locks finished months and exports billable hours for invoicing.
 
-The project is organized as a **monorepo**, containing both the frontend and backend applications. Locally both apps run on your machine and only PostgreSQL runs in Docker.
+**[Live demo →](https://worktrack-sepia.vercel.app)**
+
+The demo runs on free hosting: after a quiet spell the first request can take
+up to a minute while the server wakes up. Signing up creates a new, empty
+company of your own.
+
+| Team time | Log my time |
+| :---: | :---: |
+| ![Team time: a manager's view of the team's week](docs/images/team-time.png) | ![Log my time: an employee's weekly timesheet](docs/images/timesheet.png) |
+| **Planning** | **Reports** |
+| ![Planning: a month of planned work per person and project](docs/images/planning.png) | ![Reports: logged, planned and billable time over a period](docs/images/reports.png) |
+
+<details>
+<summary>More screenshots</summary>
+
+**The plan on an employee's timesheet**
+
+![Log my time with the week's plan shown under logged entries](docs/images/timesheet-plans.png)
+
+**Where the time went, by kind of work**
+
+![Reports: hours split by activity category](docs/images/reports-breakdown.png)
+
+</details>
+
+## Features
+
+- **Three roles.** Owner, Manager and Employee, each with their own
+  navigation. A manager sees and manages only the teams they lead.
+- **Weekly timesheet.** Log, edit and delete time against assigned projects
+  and activities, marked billable or not, with the week's figures against
+  expected hours. On a phone the week turns into a list of days.
+- **Team time.** One grid of the team's week, with search, filters and sorting
+  kept in the URL, where a manager corrects time and records absences.
+- **Planning.** Plan people by project over a week or a month, with available
+  hours, absences and over-planning shown as you go. Plans are advisory and
+  never block logging.
+- **Absences and capacity.** Whole or part-day absences reduce expected hours;
+  working hours per person can change from any date.
+- **Reports and export.** Logged against expected, planned and billable time
+  over any period, a "Needs attention" summary, and an Excel export split by
+  client, project and billability.
+- **Period locking.** Each month locks itself a week after it ends; the owner
+  can reopen and close it again, with a record of who did it.
+- **Accounts.** Email and password or Google sign-in, invitations, password
+  reset, and a setup wizard for a new company.
+
+## Technical highlights
+
+- **Permissions enforced in the backend.** Every query is scoped to the
+  company, and manager access narrows to the teams they lead. A test lists
+  every route with the roles it allows, so a change in access cannot slip
+  through unnoticed. [`docs/permission-model.md`](docs/permission-model.md)
+  explains the model.
+- **Session security.** HTTP-only cookies, rotating refresh tokens that
+  survive concurrent refreshes, and rate limits per session and per account.
+  The browser never calls the backend directly: a Next.js proxy forwards
+  `/api/backend/*`, keeping the cookies on the frontend's own domain.
+- **Tests against a real database.** The backend tests run real SQL on
+  PostgreSQL; the frontend uses Vitest and Testing Library.
+- **CI on every pull request.** Formatting, lint with no warnings allowed,
+  typecheck, build and tests for both apps, with migrations run on an empty
+  database first. `main` accepts only squash-merged pull requests that pass.
+- **Safe migrations for the hosted database.** `make migrate-neon` shows a dry
+  run that classes each pending migration as additive, data-only or
+  destructive, and applies them only after the database name is typed back.
 
 ## Tech Stack
 
-### Frontend
-
-- Next.js
-- React
-- TypeScript
-- Tailwind CSS
-
-### Backend
-
-- NestJS
-- TypeORM
-- PostgreSQL
-- JWT Authentication
-
-### Development
-
-- npm Workspaces
-- Docker Compose (PostgreSQL only)
-- Makefile
+- **Frontend:** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS
+  v4, shadcn/ui, TanStack Query, React Hook Form, Zod
+- **Backend:** NestJS 11, TypeORM, PostgreSQL 16, Passport (JWT, Google
+  OAuth), Swagger, ExcelJS, Resend for email
+- **Testing:** Jest against PostgreSQL (backend), Vitest and Testing Library
+  (frontend)
+- **Tooling and hosting:** npm workspaces, Docker Compose (PostgreSQL only),
+  Makefile, GitHub Actions, Dependabot; Vercel, Render and Neon
 
 ## Project Structure
+
+An npm-workspaces monorepo with both applications. Locally both apps run on
+your machine and only PostgreSQL runs in Docker.
 
 ```text
 worktrack/
