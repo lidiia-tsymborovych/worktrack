@@ -1,29 +1,37 @@
 import { cache } from "react";
 import { redirect } from "next/navigation";
 
-import { BACKEND_URL } from "@/lib/constants/backend-url";
 import { CurrentUser } from "@/types";
 import { UserRole } from "@/types/enums";
 import { hasManagerAccess } from "@/lib/utils/user";
-import { getCookieHeader } from "./cookie-helper";
+import { hasSessionCookie } from "./cookie-helper";
+import { backendFailure, readBackend } from "./read-backend";
 
-async function fetchCurrentUser() {
-  const cookieHeader = await getCookieHeader();
+const UNAUTHORIZED = 401;
+const CURRENT_USER_PATH = "/users/me";
 
-  return fetch(`${BACKEND_URL}/users/me`, {
-    cache: "no-store",
-    headers: {
-      Cookie: cookieHeader,
-    },
-  });
-}
-
-/** Once per request: the layout and a page's access guard both ask. */
+/**
+ * The signed-in person, or null when nobody is signed in. Once per request:
+ * the layout and a page's access guard both ask.
+ *
+ * Only a 401 means signed out. A backend that is waking up, down or failing
+ * throws instead, so the error page can wait for it with the session intact.
+ */
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
-  const res = await fetchCurrentUser();
+  // Without a session there is nobody to look up, so a first visit doesn't
+  // wait on a sleeping backend.
+  if (!(await hasSessionCookie())) {
+    return null;
+  }
+
+  const res = await readBackend(CURRENT_USER_PATH);
+
+  if (res.status === UNAUTHORIZED) {
+    return null;
+  }
 
   if (!res.ok) {
-    return null;
+    throw backendFailure(CURRENT_USER_PATH, res);
   }
 
   return (await res.json()) as CurrentUser;

@@ -288,23 +288,21 @@ Google sign-in URLs. The nightly clean-up of sessions and tokens runs only
 while the backend is awake, and Google sign-in from a preview deployment ends
 on the stand's frontend, because the callback URL is fixed.
 
-**A backend outage looks like a sign-out** — _UX._ When the backend answers
-with an error, as while it wakes, `getCurrentUser()` returns `null`, so a page
-shows no sidebar or the landing page; when it can't be reached at all, the
-page is the plain "Something went wrong". The fix: a "Can't reach WorkTrack,
-you're still signed in" page that retries, and `null` only on a 401.
+**A returning visitor still waits on a sleeping backend** — _UX._ A page whose
+reads fail shows "WorkTrack is waking up" and opens once the backend answers,
+but someone whose access token has expired is first held by the refresh in
+`proxy.ts`, so the tab stays blank for up to a minute while the backend wakes.
 
-**Calls to the backend have no timeout** — _reliability._ `proxy.ts` and the
-server-side reads wait as long as the backend takes. A timeout is safe on the
-reads only; on the refresh it would sign people out, since the backend still
-completes a rotation the proxy gave up on.
+**The proxy's calls to the backend have no timeout** — _reliability._ The
+server-side reads give up after ten seconds; `proxy.ts` waits as long as the
+backend takes. A timeout on its refresh would sign people out, since the
+backend still completes a rotation the proxy gave up on.
 
 **Migrations are applied by hand** — _reliability._ `make migrate-neon` is a
 guided dry run and a typed confirmation, run from a laptop; it has to become a
 release step.
 
-**No health check, and no clean shutdown** — _reliability._ No route says
-whether the app and its database are up, and `main.ts` doesn't call
+**No clean shutdown** — _reliability._ `main.ts` doesn't call
 `enableShutdownHooks()`, so a deploy can cut requests in flight.
 
 **No error tracking, and logs without context** — _reliability._ No request

@@ -27,6 +27,7 @@ import { OnboardingModule } from './onboarding/onboarding.module';
 import { AbsencesModule } from './absences/absences.module';
 import { CapacityModule } from './capacity/capacity.module';
 import { PeopleReportModule } from './reporting/people/people-report.module';
+import { HealthModule } from './health/health.module';
 import { createRateLimitOptions } from './auth/rate-limit/rate-limit.options';
 import { AuthPolicyService } from './auth/services/auth-policy.service';
 import { TokenService } from './auth/services/token.service';
@@ -74,6 +75,7 @@ import { AccessGuard, RolesGuard } from './auth/guards';
     AbsencesModule,
     CapacityModule,
     PeopleReportModule,
+    HealthModule,
   ],
 
   providers: [

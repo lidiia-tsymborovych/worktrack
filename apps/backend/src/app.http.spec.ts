@@ -26,7 +26,10 @@ const APP_START_TIMEOUT_MS = 30_000;
 const OWNER_PASSWORD = 'Correct-Horse-1';
 const GOOGLE_COMPANY = `Google sign-up ${RUN}`;
 
-/** The routes that answer without a session: signing up, in and back in. */
+/**
+ * The routes that answer without a session: signing up, in and back in, and
+ * the health check.
+ */
 const PUBLIC_ROUTES = [
   'GET /auth/google/signup',
   'GET /auth/google/signup/callback',
@@ -44,6 +47,7 @@ const PUBLIC_ROUTES = [
   'GET /invitations/google',
   'GET /invitations/google/authorize',
   'GET /invitations/google/callback',
+  'GET /health',
 ];
 
 /**

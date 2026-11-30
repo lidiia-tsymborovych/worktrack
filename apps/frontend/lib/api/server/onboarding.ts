@@ -1,13 +1,15 @@
-import { BACKEND_URL } from "@/lib/constants/backend-url";
 import { OwnerSetupState } from "@/types/Onboarding";
 
-import { getCookieHeader } from "./cookie-helper";
+import { backendFailure, readBackend } from "./read-backend";
 
-export async function getOwnerSetupState(): Promise<OwnerSetupState | null> {
-  const res = await fetch(`${BACKEND_URL}/onboarding/owner/setup-state`, {
-    cache: "no-store",
-    headers: { Cookie: await getCookieHeader() },
-  });
+const SETUP_STATE_PATH = "/onboarding/owner/setup-state";
 
-  return res.ok ? ((await res.json()) as OwnerSetupState) : null;
+export async function getOwnerSetupState(): Promise<OwnerSetupState> {
+  const res = await readBackend(SETUP_STATE_PATH);
+
+  if (!res.ok) {
+    throw backendFailure(SETUP_STATE_PATH, res);
+  }
+
+  return (await res.json()) as OwnerSetupState;
 }
