@@ -40,10 +40,6 @@ import { AccessGuard, RolesGuard } from './auth/guards';
       isGlobal: true,
       load: [appConfig, authConfig, mailConfig],
       validationSchema: envValidationSchema,
-      validationOptions: {
-        allowUnknown: true,
-        abortEarly: false,
-      },
     }),
 
     ThrottlerModule.forRootAsync({

@@ -1,8 +1,10 @@
 # Production image for the backend. Build from the repository root:
 #   docker build -f apps/backend/Dockerfile -t worktrack-backend .
+# Both stages use the Node version in .nvmrc; Dependabot bumps the tag, and
+# .nvmrc moves with it in the same pull request.
 
 # --- build ----------------------------------------------------------------
-FROM node:24-alpine AS build
+FROM node:24.22.3-alpine AS build
 
 WORKDIR /repo
 
@@ -15,7 +17,7 @@ COPY apps/backend apps/backend
 RUN npm run build --workspace=apps/backend
 
 # --- runtime --------------------------------------------------------------
-FROM node:24-alpine AS runtime
+FROM node:24.22.3-alpine AS runtime
 
 ENV NODE_ENV=production
 WORKDIR /repo

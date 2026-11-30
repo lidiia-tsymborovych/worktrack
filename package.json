@@ -6,7 +6,7 @@
     "apps/frontend"
   ],
   "engines": {
-    "node": "24.x"
+    "node": "^24.15.0"
   },
   "scripts": {
     "dev": "concurrently --names backend,frontend --prefix-colors blue,magenta \"npm:backend\" \"npm:frontend\"",
@@ -22,8 +22,7 @@
     "concurrently": "^9.2.4"
   },
   "overrides": {
-    "eslint": "^10.0.0",
-    "multer": "2.5.0"
+    "eslint": "^10.0.0"
   },
   "allowScripts": {
     "@parcel/watcher": false,

@@ -25,7 +25,7 @@ PostgreSQL runs in Docker Compose (`make dev`).
 ```text
 worktrack/
 ├── apps/
-│   ├── backend/    NestJS 11 · TypeORM 0.3 · PostgreSQL 16   :3001
+│   ├── backend/    NestJS 12 · TypeORM 0.3 · PostgreSQL 16   :3001
 │   └── frontend/   Next.js 16 · React 19 · Tailwind v4       :3000
 ├── docker-compose.dev.yml
 ├── Makefile
