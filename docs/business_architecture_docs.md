@@ -1237,8 +1237,9 @@ warnings allowed, typecheck, build and tests for both applications on every
 pull request.
 
 The backend has a production image (`apps/backend/Dockerfile`); the frontend is
-built by its host. A shared development stand runs on Vercel, Render and Neon on
-free plans, with migrations applied by hand; there is no production environment,
+built by its host. This repository's own development stand, which serves the
+live demo, runs on Vercel, Render and Neon on free plans, with migrations
+applied by hand; there is no production environment,
 by decision, until the product is ready. The stand is for development and
 testing only: no public production domain, test data, no real end users, and no
 real-user rollout planned in the near future.

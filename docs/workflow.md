@@ -246,13 +246,14 @@ table. CI covers the first of these on every pull request; the second is yours.
 
 ## Deployment
 
-One environment so far: a shared development stand. There is no production yet —
-it will be a second copy of the same two services when there is a reason for one.
+One environment so far: a development stand of this repository's own, which
+serves the live demo. There is no production yet — it will be a second copy of
+the same two services when there is a reason for one.
 
 | Part | Runs on | URL |
 | :--- | :--- | :--- |
-| Frontend | Vercel, root directory `apps/frontend` | `worktrack-frontend-roan.vercel.app` |
-| Backend | Render, one Docker service built from `apps/backend/Dockerfile` | `worktrack-backend-wa4t.onrender.com` |
+| Frontend | Vercel, root directory `apps/frontend` | `worktrack-sepia.vercel.app` |
+| Backend | Render, one Docker service built from `apps/backend/Dockerfile` | `worktrack-k91n.onrender.com` |
 | Database | Neon, managed Postgres | — |
 
 **The browser never calls the backend directly.** It calls `/api/backend/*` on
