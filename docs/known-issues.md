@@ -369,17 +369,11 @@ before WorkTrack holds real people's data.
 
 From `npm audit`. Each waits until its package is updated for another reason.
 
-- **`multer`** — `@nestjs/platform-express` 11 pins a version with a
-  denial-of-service advisory; the root `package.json` overrides it to 2.5.0.
-  No route uploads a file. Drop the override with the move to Nest 12.
-- **`js-yaml` inside `@nestjs/swagger`** — only writes the API docs from our
-  own decorators, and the docs are off in production.
 - **`uuid` and the `archiver` chain inside `exceljs`** — `exceljs` calls only
   `uuid.v4`, and the export uses `writeBuffer()`, which never reaches
   `archiver`.
 - **`postcss-selector-parser` inside `@tailwindcss/typography`** — runs at
   build time, on our own CSS.
 - **`glob` inside TypeORM** — only the migration CLI a developer runs.
-- **Dev-only tools** — the Jest, ESLint, Nest CLI and shadcn CLI chains need a
-  major version upstream; they run on a developer's machine or in CI, never in
-  a deployed app.
+- **`glob` inside Jest's coverage tooling** (`test-exclude`) — runs on a
+  developer's machine or in CI, never in a deployed app.

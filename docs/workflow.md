@@ -59,6 +59,11 @@ A run that is interrupted can leave a test company behind. It is invisible to
 the seeded users and harmless; `make down-hard && make setup` clears it along
 with everything else.
 
+The NestJS packages are ES modules only, so Jest needs Node's
+`--experimental-vm-modules`. The backend's `test` scripts set it; run the tests
+through them (`make test`, `npm test -w apps/backend`) rather than calling
+`jest` directly.
+
 ## CI
 
 `.github/workflows/ci.yml` runs on every pull request and on every push to
@@ -98,8 +103,15 @@ majors included, since each family only works at one shared version.
 seven days after a release before proposing it. They go through the same checks
 as any other pull request; a major one needs its changelog read before merge.
 
+**Node version.** One exact Node 24 release runs everywhere we can pin it: in
+`.nvmrc` (local and CI) and in the image tag in `apps/backend/Dockerfile`
+(Render). Dependabot proposes a newer Node 24 image weekly, never a new major;
+update `.nvmrc` to the same version in that pull request. Vercel takes only the
+major from `engines.node` (`^24.15.0`, the Nest schematics' minimum) and picks
+the patch itself.
+
 `npm audit` still reports moderate advisories whose only fix is a major upgrade
-(jest, `@nestjs/cli`, typeorm, exceljs, `@tailwindcss/typography`). Never run
+(jest, typeorm, exceljs, `@tailwindcss/typography`). Never run
 `npm audit fix --force`: it installs those majors, and for jest and exceljs it
 downgrades them. The deprecation warnings on `npm ci` come mostly from exceljs,
 already at its latest version.
