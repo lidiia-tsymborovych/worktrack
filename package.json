@@ -19,7 +19,7 @@
     "test": "npm run test --workspaces --if-present"
   },
   "devDependencies": {
-    "concurrently": "^9.2.4"
+    "concurrently": "^10.0.7"
   },
   "overrides": {
     "eslint": "^10.0.0"
