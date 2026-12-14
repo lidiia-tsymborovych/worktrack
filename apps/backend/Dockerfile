@@ -4,7 +4,7 @@
 # .nvmrc moves with it in the same pull request.
 
 # --- build ----------------------------------------------------------------
-FROM node:24.22.3-alpine AS build
+FROM node:24.23.0-alpine AS build
 
 WORKDIR /repo
 
@@ -17,7 +17,7 @@ COPY apps/backend apps/backend
 RUN npm run build --workspace=apps/backend
 
 # --- runtime --------------------------------------------------------------
-FROM node:24.22.3-alpine AS runtime
+FROM node:24.23.0-alpine AS runtime
 
 ENV NODE_ENV=production
 WORKDIR /repo
